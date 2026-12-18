@@ -124,6 +124,26 @@ footer{max-width:840px;margin:40px auto 0;color:var(--muted);font-size:13px}
 .ill.full u{top:7px}.ill.full s{bottom:7px}
 .ill.framed u{top:7px}.ill.framed s{bottom:7px}.ill.framed em{left:10%;right:10%;top:23px;bottom:23px}
 @media (max-width:520px){.picks{grid-template-columns:minmax(0,1fr)}}
+#favs{display:flex;align-items:center;gap:2px;margin-left:2px}
+.fav{width:30px;height:42px;display:grid;place-items:center;border-radius:9px}
+.fav i{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.16)}
+.fav[aria-pressed=true] i{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--c),inset 0 0 0 1px rgba(0,0,0,.16)}
+@media (max-width:760px){#favs{display:none}}
+#swPop{width:282px;max-height:calc(100vh - 100px);overflow:auto;gap:8px}
+#swPop .lbl .sub{font-weight:500}
+#swPop .lbl .editing{color:var(--acc);font-weight:700}
+#swPop .link{color:var(--acc);font-weight:700;font-size:12px;padding:2px 4px}
+.pv{display:grid;grid-template-columns:1fr 1fr;border-radius:10px;overflow:hidden;border:1px solid var(--line);height:44px}
+.pv span{display:grid;place-items:center}.pv .dk{background:#111317}.pv .lt{background:#fff}.pv svg{width:100%;height:34px}
+.grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;justify-items:center}
+#swPop .wbtn{width:40px}#swPop .cbtn{width:40px;height:40px}#swPop .cbtn i{width:26px;height:26px}
+.cbtn.slot.target i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--acc)!important}
+.favrow{gap:4px}
+.custom{gap:8px;align-items:center}
+#hexIn{width:110px;height:38px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font:inherit;font-size:16px;font-family:ui-monospace,Menlo,monospace}
+.tip{font-size:12px;color:var(--muted);line-height:1.45;margin:2px 2px 0;max-width:300px}
+#lvid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
+#stage.localvid #ytOpt{display:none}
 #hov{position:absolute;z-index:4;border-radius:50%;pointer-events:none}
 #stage:not(.needtap):not(.ytmode) #vframe{pointer-events:none}
 #tapHint{position:absolute;left:50%;top:50%;transform:translate(-50%,64px);z-index:4;pointer-events:none;background:rgba(255,255,255,.95);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;box-shadow:var(--shadow);white-space:nowrap}
@@ -218,8 +238,8 @@ background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-fil
   </div></header>
   <nav><div id="navLinks"></div></nav>
   <main>
-    <div class="h2row" id="s-files"><h2>Your files</h2><button class="dark" id="addFiles" style="height:40px">Add PDFs</button></div>
-    <input type="file" id="fileIn" accept="application/pdf,.pdf" multiple hidden>
+    <div class="h2row" id="s-files"><h2>Your files</h2><button class="dark" id="addFiles" style="height:40px">Add PDFs or videos</button></div>
+    <input type="file" id="fileIn" accept="application/pdf,.pdf,video/*,.mp4,.m4v,.mov,.webm" multiple hidden>
     <div id="files"></div>
     <h2 id="s-practice">Practice exam</h2>
     <div id="practice"></div>
@@ -229,7 +249,7 @@ background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-fil
 </div>
 
 <div id="stage" hidden data-mode="video">
-  <div id="vbox"><div id="vframe"><div id="ytp"></div></div></div>
+  <div id="vbox"><div id="vframe"><div id="ytp"></div></div><video id="lvid" playsinline webkit-playsinline preload="auto" hidden></video></div>
   <canvas id="base"></canvas><canvas id="ink"></canvas><canvas id="live"></canvas>
   <div id="noteChip" class="guard" hidden><span id="noteChipT"></span><button id="noteEdit">Edit</button></div>
   <div id="hint" hidden></div>
@@ -243,6 +263,7 @@ background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-fil
     <button class="b tool" data-t="eraser" aria-label="Eraser (E)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8.5 19.5L4 15a2 2 0 010-2.8L13.2 3a2 2 0 012.8 0l4 4a2 2 0 010 2.8l-9.7 9.7z"/><path d="M8 8.5l7.5 7.5M8.5 19.5H20"/></svg></button>
     <button class="b tool" data-t="lasso" aria-label="Lasso (L)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7.5 16.5C4.5 15.4 3 13.5 3 11.5 3 7.4 7 4 12 4s9 3.4 9 7.5S17 19 12 19c-1 0-2-.1-2.9-.4" stroke-dasharray="2.6 2.6"/><path d="M7 15.5a2 2 0 102 3.2c.3 1 .1 2.2-.8 3.3"/></svg></button>
     <button id="sw" aria-label="Colour and size" style="--c:#e8590c"><i id="swDot" style="width:16px;height:16px"></i></button>
+    <span id="favs" aria-label="Saved colours"></span>
     <span class="sep"></span>
     <button class="b" id="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
     <button class="b" id="redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
@@ -274,7 +295,7 @@ background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-fil
     </div>
   </div>
   <button id="handle" class="guard" aria-label="Show the bars"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
-  <div class="pop" id="swPop" hidden><div class="lbl">Colour</div><div class="row" id="colors" style="max-width:300px"></div><div class="lbl">Thickness</div><div class="row" id="widths"></div></div>
+  <div class="pop" id="swPop" hidden></div>
   <div class="pop" id="paperPop" hidden>
     <div class="lbl v-only">Video layout</div>
     <div class="seg2 v-only" id="layoutSeg" role="group" aria-label="Video layout"><button data-l="full">Full screen</button><button data-l="framed">Framed</button></div>
@@ -287,6 +308,7 @@ background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-fil
     <button class="chip p-only" id="clearPdfBtn">Clear my writing on this file</button>
     <button class="chip" id="fingerBtn" aria-pressed="false">Finger draws</button>
     <button class="chip" id="scribOpt" aria-pressed="true">Scribble over ink to erase it</button>
+    <p class="tip">Smoother Pencil on an iPad Pro: in Settings, Apps, Safari, Advanced, Feature Flags, turn off "Prefer Page Rendering Updates near 60fps" (if your iPad shows it), and keep Low Power Mode off.</p>
   </div>
   <div class="pop" id="pomoPop" hidden></div>
   <aside id="notes" class="v-only guard" hidden aria-label="Kept notes">
@@ -306,21 +328,29 @@ const bx = base.getContext('2d');
 const lx = live.getContext('2d', { desynchronized: true });
 const inkC = $('#ink'), ix = inkC.getContext('2d', { desynchronized: true });
 let prefixN = 0;
-const PEN_COLORS = ['#e8590c', '#ffd43b', '#ffffff', '#1d2127', '#2f5fa8', '#3f7d5a', '#d6336c', '#7048e8', '#5b6170', '#8d5a2b'];
-const HL_COLORS = ['#ffd400', '#ffa94d', '#7be08a', '#ff8fc8', '#7cc4ff', '#c3a6ff'];
-const PEN_W = [1.8, 2.8, 4.2, 6.5], HL_W = [14, 22, 32];
+/* Colours. The first group is mid-brightness: contrast of 3:1 or more on black and on white (gold about 2.8 on white),
+   so one ink works on dark videos and on white PDF pages. Bright ones suit dark videos, deep ones white pages. */
+const PALETTE = [
+  ['Clear on dark and white', ['#e03131', '#f76707', '#c27c00', '#2f9e44', '#0c9a8c', '#1c8fe0', '#3b6ff0', '#5c5ce6', '#8b5cf6', '#d0389a', '#f0507a', '#868e96']],
+  ['Bright, for dark videos', ['#ffffff', '#ffe066', '#8ce99a', '#99e9f2', '#ffb3c7', '#d0bfff']],
+  ['Deep, for white pages', ['#1d2127', '#1c3d7a', '#1f5c3a', '#8a1c2b', '#5a2a82', '#7a4a22']]];
+const HL_PALETTE = [['Highlighter', ['#ffd400', '#ffa94d', '#7be08a', '#ff8fc8', '#7cc4ff', '#c3a6ff', '#63e6be', '#ff6b6b', '#ffe066', '#a5d8ff', '#ffc078', '#eebefa']]];
+const PEN_COLORS = PALETTE.flatMap(g => g[1]), HL_COLORS = HL_PALETTE[0][1];
+const PEN_W = [1.2, 1.8, 2.8, 4.2, 6.5, 9.5], HL_W = [10, 14, 22, 32];
+const FAV0 = { pen: ['#f76707', '#1c8fe0', '#2f9e44', '#f0507a', '#ffffff'], hl: ['#ffd400', '#7be08a', '#7cc4ff', '#ff8fc8', '#ffa94d'] };
 const VW = 1000;               // video box width in sheet units (16:9)
 const PW = 1000, GAP = 28;     // PDF page width in page units, gap between pages
 const uid = () => Math.random().toString(36).slice(2, 10);
 let W = 0, H = 0, DPR = 1;
 const view = { x: 0, y: 0, s: 1 };
-const S = { tool: 'pen', pen: { c: PEN_COLORS[0], w: PEN_W[1] }, hl: { c: HL_COLORS[0], w: HL_W[1] }, finger: false, penSeen: false, pause: true, auto: false, framed: false, layoutChosen: false, scribble: true };
+const S = { tool: 'pen', pen: { c: '#f76707', w: PEN_W[2] }, hl: { c: HL_COLORS[0], w: HL_W[2] }, fav: { pen: FAV0.pen.slice(), hl: FAV0.hl.slice() }, finger: false, penSeen: false, pause: true, auto: false, framed: false, layoutChosen: false, scribble: true };
 let MODE = null;               // 'video' | 'pdf' | null (library)
 let doc = null, aiT = 0;
 const P = () => doc;
-function applySettings(o) { if (!o || typeof o !== 'object') return; for (const k of ['pen', 'hl', 'finger', 'pause', 'auto', 'framed', 'layoutChosen', 'scribble']) if (o[k] !== undefined) S[k] = typeof o[k] === 'object' ? { ...S[k], ...o[k] } : o[k]; }
+function applySettings(o) { if (!o || typeof o !== 'object') return; for (const k of ['pen', 'hl', 'fav', 'finger', 'pause', 'auto', 'framed', 'layoutChosen', 'scribble']) if (o[k] !== undefined) S[k] = typeof o[k] === 'object' ? { ...S[k], ...o[k] } : o[k]; }
 try { applySettings(JSON.parse(localStorage.getItem('vn:settings') || 'null')); } catch (_) {}
-function saveSettings() { try { localStorage.setItem('vn:settings', JSON.stringify({ pen: S.pen, hl: S.hl, finger: S.finger, pause: S.pause, auto: S.auto, framed: S.framed, layoutChosen: S.layoutChosen, scribble: S.scribble })); } catch (_) {} }
+for (const k of ['pen', 'hl']) { const f = S.fav[k]; S.fav[k] = FAV0[k].map((c, i) => Array.isArray(f) && /^#[0-9a-f]{6}$/i.test(f[i] || '') ? f[i] : c); }
+function saveSettings() { try { localStorage.setItem('vn:settings', JSON.stringify({ pen: S.pen, hl: S.hl, fav: S.fav, finger: S.finger, pause: S.pause, auto: S.auto, framed: S.framed, layoutChosen: S.layoutChosen, scribble: S.scribble })); } catch (_) {} }
 function fireWake() {} function scheduleCheck() {} function armStuck() {} function buildCards() {} function saveImage() {}
 const fmt = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
 
@@ -550,7 +580,7 @@ live.addEventListener('pointermove', e => {
     for (const ev of list) addPt(ev);
     pred = [];
     if (e.getPredictedEvents) { const last = cur.pts[cur.pts.length - 1]; for (const ev of e.getPredictedEvents().slice(0, 2)) { const [x, y] = toW(ev.clientX, ev.clientY); pred.push([x, y, last ? last[2] : 0.5]); } }
-    drawLive();
+    extrapolate(e); liveSoon();
   } else if (eras) { for (const ev of list) { const [x, y] = toW(ev.clientX, ev.clientY); eraseAt(x, y); eraserAt = [x, y]; } drawLive(); }
   else if (lasso) { for (const ev of list) lasso.push(toW(ev.clientX, ev.clientY)); drawLive(); }
   else if (moving) { const [x, y] = toW(e.clientX, e.clientY); sel.dx = x - moving.x; sel.dy = y - moving.y; need(); }
@@ -780,6 +810,67 @@ live.addEventListener('pointermove', e => {
 live.addEventListener('pointerdown', () => { hov.hidden = true; });
 live.addEventListener('pointerleave', () => { hov.hidden = true; });
 
+/* ---------- lower pen delay ----------
+   Draw once per screen frame (not once per Pencil sample: the Pencil reports up to 240 times a second), and
+   draw slightly ahead of the tip. Safari's own prediction is used when it gives one; otherwise the next ~10 ms
+   are extrapolated from the last 40 ms of movement, capped at 10 px. The drawn-ahead bit is replaced next frame. */
+let liveRaf = 0, vb = [];
+function liveSoon() { if (!liveRaf) liveRaf = requestAnimationFrame(() => { liveRaf = 0; drawLive(); }); }
+function extrapolate(e) {
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null, list = evs && evs.length ? evs : [e];
+  for (const ev of list) vb.push([ev.clientX, ev.clientY, ev.timeStamp]);
+  while (vb.length > 3 && vb[vb.length - 1][2] - vb[0][2] > 40) vb.shift();
+  if (pred.length || !cur || e.pointerType !== 'pen' || vb.length < 3) return;   // Safari's own prediction wins
+  const a = vb[0], b = vb[vb.length - 1], dt = b[2] - a[2]; if (dt < 4) return;
+  let dx = (b[0] - a[0]) / dt * 10, dy = (b[1] - a[1]) / dt * 10; const m = Math.hypot(dx, dy);
+  if (m < 0.5) return; if (m > 10) { dx *= 10 / m; dy *= 10 / m; }
+  const [x, y] = toW(b[0] + dx, b[1] + dy), last = cur.pts[cur.pts.length - 1];
+  pred = [[x, y, last ? last[2] : 0.5]];
+}
+live.addEventListener('pointerdown', () => { vb = []; });
+
+/* ---------- colours: 5 saved colours per tool, a palette that reads on dark and on white, any custom colour ---------- */
+let favEdit = null;   // { k: 'pen' | 'hl', i } while choosing a colour for a saved slot
+const inkKey = () => S.tool === 'hl' ? 'hl' : 'pen';
+const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+function renderFavs() {
+  const box = $('#favs'); if (!box) return;
+  const k = inkKey(), o = S[k], drawing = S.tool === 'pen' || S.tool === 'hl';
+  box.innerHTML = S.fav[k].map((c, i) => `<button class="fav" data-i="${i}" aria-label="Saved colour ${i + 1}" aria-pressed="${drawing && same(c, o.c)}" style="--c:${c}"><i></i></button>`).join('');
+  box.querySelectorAll('.fav').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, wasActive = b.getAttribute('aria-pressed') === 'true';
+    if (S.tool !== 'pen' && S.tool !== 'hl') setTool('pen');
+    const kk = inkKey();
+    if (wasActive) { if ($('#swPop').hidden) { buildSw(); openPop($('#swPop'), b); } favEdit = { k: kk, i }; buildSw(); return; }   // tap the active one again to change it
+    favEdit = null; S[kk].c = S.fav[kk][i]; saveSettings(); swatch(); if (!$('#swPop').hidden) buildSw();
+  });
+}
+function useColour(c) {
+  const k = inkKey(); S[k].c = c;
+  if (favEdit && favEdit.k === k) S.fav[k][favEdit.i] = c;
+  saveSettings(); swatch(); buildSw();
+}
+function buildSw() {
+  const k = inkKey(), o = S[k], hl = k === 'hl', pal = hl ? HL_PALETTE : PALETTE, ws = hl ? HL_W : PEN_W;
+  if (favEdit && favEdit.k !== k) favEdit = null;
+  const sample = `<svg viewBox="0 0 120 34"><path d="M8 24C18 6 28 30 40 16S62 6 74 20 98 28 112 10" fill="none" stroke="${o.c}" stroke-width="${hl ? 12 : Math.max(1.6, o.w * 1.1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${hl ? .38 : 1}"/></svg>`;
+  const sw = (c, cls) => `<button class="cbtn${cls || ''}" data-c="${c}" aria-label="Colour ${c}" aria-pressed="${same(c, o.c)}" style="--c:${c}"><i></i></button>`;
+  let h = `<div class="pv"><span class="dk">${sample}</span><span class="lt">${sample}</span></div>`;
+  h += `<div class="lbl">Saved colours${favEdit ? ` <b class="editing">· choose a colour for slot ${favEdit.i + 1}</b> <button class="link" id="favDone">Done</button>` : ' <span class="sub">· tap one, then pick a colour to replace it</span>'}</div>`;
+  h += '<div class="row favrow">' + S.fav[k].map((c, i) => `<button class="cbtn slot${favEdit && favEdit.i === i ? ' target' : ''}" data-slot="${i}" aria-label="Saved colour ${i + 1}" aria-pressed="${same(c, o.c)}" style="--c:${c}"><i></i></button>`).join('') + '</div>';
+  for (const [name, cs] of pal) h += `<div class="lbl">${name}</div><div class="grid6">${cs.map(c => sw(c)).join('')}</div>`;
+  h += `<div class="lbl">Any colour</div><div class="row custom"><input type="color" id="custom" value="${o.c}" aria-label="Pick any colour"><input id="hexIn" value="${o.c}" maxlength="7" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Colour code"></div>`;
+  h += `<div class="lbl">Thickness</div><div class="row">${ws.map(w => `<button class="wbtn" data-w="${w}" aria-label="Thickness ${w}" aria-pressed="${w === o.w}"><i style="height:${Math.max(2, Math.min(16, hl ? w / 2.2 : w * 1.3))}px;${hl ? 'background:' + o.c + ';opacity:.6' : ''}"></i></button>`).join('')}</div>`;
+  const pop = $('#swPop'); pop.innerHTML = h;
+  pop.querySelectorAll('.cbtn[data-c]').forEach(b => b.onclick = () => useColour(b.dataset.c));
+  pop.querySelectorAll('.cbtn[data-slot]').forEach(b => b.onclick = () => { const i = +b.dataset.slot; favEdit = { k, i }; S[k].c = S.fav[k][i]; saveSettings(); swatch(); buildSw(); });
+  const cu = $('#custom'); cu.oninput = () => { S[k].c = cu.value; if (favEdit && favEdit.k === k) S.fav[k][favEdit.i] = cu.value; saveSettings(); swatch(); $('#hexIn').value = cu.value; pop.querySelectorAll('.pv path').forEach(p => p.setAttribute('stroke', cu.value)); };
+  cu.onchange = () => buildSw();
+  const hx = $('#hexIn'); hx.onchange = () => { let v = hx.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + [...v.slice(1)].map(x => x + x).join(''); if (/^#[0-9a-f]{6}$/i.test(v)) useColour(v.toLowerCase()); else { toast('Use a colour code like #1c8fe0'); hx.value = o.c; } };
+  pop.querySelectorAll('.wbtn').forEach(b => b.onclick = () => { o.w = +b.dataset.w; saveSettings(); swatch(); buildSw(); });
+  const d = $('#favDone'); if (d) d.onclick = () => { favEdit = null; buildSw(); };
+}
+
 /* ---------- toolbar ---------- */
 function setTool(t) {
   S.tool = t; if (t !== 'lasso') dropSel();
@@ -788,11 +879,11 @@ function setTool(t) {
   swatch();
 }
 document.querySelectorAll('.tool').forEach(b => b.onclick = () => setTool(b.dataset.t));
-function swatch() {
+function swatch() { renderFavs();
   const o = S.tool === 'hl' ? S.hl : S.pen, sz = S.tool === 'hl' ? 18 : 10 + o.w * 1.6;
   $('#sw').style.setProperty('--c', o.c); $('#swDot').style.width = $('#swDot').style.height = Math.min(22, sz) + 'px';
 }
-function buildSw() {
+function buildSwBoard() {
   const hl = S.tool === 'hl', o = hl ? S.hl : S.pen;
   $('#colors').innerHTML = (hl ? HL_COLORS : PEN_COLORS).map(c => `<button class="cbtn" data-c="${c}" aria-label="Colour ${c}" aria-pressed="${c === o.c}" style="--c:${c}"><i></i></button>`).join('');
   $('#widths').innerHTML = (hl ? HL_W : PEN_W).map(w => `<button class="wbtn" data-w="${w}" aria-label="Thickness ${w}" aria-pressed="${w === o.w}"><i style="height:${Math.max(2, Math.min(14, hl ? w / 2.2 : w * 1.3))}px;${hl ? 'background:' + o.c + ';opacity:.6' : ''}"></i></button>`).join('');
@@ -806,7 +897,7 @@ function openPop(pop, anchor) {
   pop.hidden = false; const r = anchor.getBoundingClientRect();
   pop.style.top = (r.bottom + 8) + 'px'; pop.style.left = Math.max(8, Math.min(W - pop.offsetWidth - 8, r.left + r.width / 2 - pop.offsetWidth / 2)) + 'px';
 }
-function hidePops() { $('#swPop').hidden = true; $('#paperPop').hidden = true; $('#pomoPop').hidden = true; }
+function hidePops() { $('#swPop').hidden = true; $('#paperPop').hidden = true; $('#pomoPop').hidden = true; favEdit = null; }
 $('#sw').onclick = () => { if (S.tool === 'eraser' || S.tool === 'lasso') setTool('pen'); buildSw(); openPop($('#swPop'), $('#sw')); };
 $('#setBtn').onclick = () => { optUI(); openPop($('#paperPop'), $('#setBtn')); };
 function optUI() { $('#layoutSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.l === 'framed') === S.framed)); layoutIcon(); $('#pauseOpt').setAttribute('aria-pressed', S.pause); $('#autoOpt').setAttribute('aria-pressed', S.auto); $('#fingerBtn').setAttribute('aria-pressed', S.finger); $('#scribOpt').setAttribute('aria-pressed', S.scribble); $('#ytOpt').setAttribute('aria-pressed', stage.classList.contains('ytmode')); }
@@ -851,7 +942,7 @@ function onInkStart() {
 }
 
 /* ---------- the YouTube player ---------- */
-let yt = null, ytReady = null, playing = false, ticker = 0, speedI = 0, started = false;
+let yt = null, ytP = null, ytReady = null, playing = false, ticker = 0, speedI = 0, started = false;   // yt: the player in use (YouTube or your own video)
 /* iPad only lets a YouTube video start from a tap on the video itself. Until it has played once,
    taps go straight to the player and a hint says so; after that the writing sheet takes over. */
 function needTap(on) { const was = stage.classList.contains('needtap'); stage.classList.toggle('needtap', on); $('#tapHint').hidden = !on; if (was !== on && MODE === 'video') layout(); }
@@ -865,12 +956,38 @@ function loadAPI() {
 }
 async function cue(id) {
   await loadAPI();
-  if (MODE !== 'video') return;
-  if (yt) { yt.cueVideoById(id); return; }
-  yt = new YT.Player('ytp', { videoId: id, width: '100%', height: '100%',
+  if (MODE !== 'video' || !doc || doc.id !== id) return;
+  if (ytP) { yt = ytP; ytP.cueVideoById(id); return; }
+  ytP = yt = new YT.Player('ytp', { videoId: id, width: '100%', height: '100%',
     playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 0, fs: 0, iv_load_policy: 3, disablekb: 1, cc_load_policy: 0 },
-    events: { onStateChange: e => { playing = e.data === 1; playIcon(); if (playing) { if (!started) { started = true; needTap(false); } onPlay(); } else if (Date.now() - lastPen > 1500 && inkId === null) showBars(true); }, onReady: () => { yt.setPlaybackRate(SPEEDS[speedI]); paintMarks(); } } });
+    events: { onStateChange: e => { if (yt !== ytP) return; const on = e.data === 1; if (on && !started) { started = true; needTap(false); } stateChanged(on); }, onReady: () => { ytP.setPlaybackRate(SPEEDS[speedI]); paintMarks(); } } });
 }
+function stateChanged(on) { playing = on; playIcon(); if (on) onPlay(); else if (Date.now() - lastPen > 1500 && inkId === null) showBars(true); }
+function useYouTube() { lvid.pause(); lvid.hidden = true; $('#vframe').hidden = false; stage.classList.remove('localvid'); yt = ytP; playing = false; playIcon(); }
+/* your own video files: a plain <video>, so no ads; same notes, slider and timestamps as YouTube */
+const lvid = $('#lvid'); let lurl = null;
+const local = {
+  playVideo: () => { const r = lvid.play(); if (r && r.catch) r.catch(() => {}); }, pauseVideo: () => lvid.pause(),
+  seekTo: t => { lvid.currentTime = t; }, getCurrentTime: () => lvid.currentTime || 0, getDuration: () => isFinite(lvid.duration) ? lvid.duration : 0,
+  setPlaybackRate: r => { lvid.playbackRate = r; }, getVideoData: () => ({}), cueVideoById() {} };
+lvid.addEventListener('play', () => { if (yt === local) stateChanged(true); });
+lvid.addEventListener('pause', () => { if (yt === local) stateChanged(false); });
+lvid.addEventListener('loadedmetadata', () => { if (yt === local) { paintMarks(); paintScrub(); } });
+lvid.addEventListener('error', () => { if (yt === local && lvid.getAttribute('src')) toast('This video format does not play here. MP4 or MOV works best.'); });
+function openLocalVideo(f) {
+  let st = null; try { st = JSON.parse(localStorage.getItem('vn:' + f.id) || 'null'); } catch (_) {}
+  enterStage('video');
+  doc = { id: f.id, local: true, strokes: (st && st.sheet || []).map(dec), images: [], undo: [], redo: [], ver: 0, dirty: false, fresh: null, notes: st && st.notes || [], sheetT: st && st.sheet && st.sheet.length ? st.sheetT : null, editing: null };
+  if (ytP && ytP.pauseVideo) try { ytP.pauseVideo(); } catch (_) {}
+  $('#vframe').hidden = true; lvid.hidden = false; stage.classList.add('localvid');
+  if (lurl) URL.revokeObjectURL(lurl);
+  lurl = URL.createObjectURL(f.blob); lvid.src = lurl; lvid.playbackRate = SPEEDS[speedI];
+  yt = local; playing = false; playIcon();
+  $('#vbox').hidden = false; $('#undo').disabled = $('#redo').disabled = true;
+  needTap(false); layout(); setTool(S.tool); swatch(); renderNotes(); paintScrub(0); optUI();
+  $('#layoutPick').hidden = S.layoutChosen;
+}
+function closeLocal() { lvid.pause(); if (lurl) { lvid.removeAttribute('src'); lvid.load(); URL.revokeObjectURL(lurl); lurl = null; } }
 const now = () => (yt && yt.getCurrentTime ? yt.getCurrentTime() : 0);
 const dur = () => (yt && yt.getDuration ? yt.getDuration() : 0);
 function playIcon() {
@@ -881,7 +998,7 @@ function togglePlay() {
   if (!yt || !yt.playVideo) return;
   if (playing) { yt.pauseVideo(); return; }
   yt.playVideo();
-  if (!started) setTimeout(() => { if (!playing) { needTap(true); hint('Tap the video itself once to start it. iPad needs that first tap.'); } }, 1500);
+  if (!started && yt === ytP) setTimeout(() => { if (!playing && yt === ytP) { needTap(true); hint('Tap the video itself once to start it. iPad needs that first tap.'); } }, 1500);
 }
 function seekTo(t) { if (yt && yt.seekTo) { yt.seekTo(Math.max(0, Math.min(dur() || t, t)), true); setTimeout(tick, 60); } }
 $('#playBtn').onclick = togglePlay;
@@ -1031,37 +1148,38 @@ const idb = (() => {
 })();
 let fileList = [];
 async function refreshFiles() {
-  try { fileList = (await idb.all('files')).map(f => ({ id: f.id, name: f.name, size: f.size, pages: f.pages || 0, added: f.added, notes: f.notes || 0 })); }
+  try { fileList = (await idb.all('files')).map(f => ({ id: f.id, name: f.name, size: f.size, pages: f.pages || 0, added: f.added, notes: f.kind === 'video' ? noteCount(f.id) : f.notes || 0, kind: f.kind || 'pdf' })); }
   catch (_) { fileList = []; }
   fileList.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
   renderFiles();
 }
 $('#addFiles').onclick = () => $('#fileIn').click();
 $('#fileIn').onchange = async e => {
-  const fs = [...e.target.files].filter(f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)); e.target.value = '';
+  const isPdf = f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name), isVid = f => /^video\//.test(f.type) || /\.(mp4|m4v|mov|webm)$/i.test(f.name);
+  const fs = [...e.target.files].filter(f => isPdf(f) || isVid(f)); e.target.value = '';
   if (!fs.length) return;
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   let n = 0;
   for (const f of fs) {
     const dup = fileList.find(x => x.name === f.name && x.size === f.size); if (dup) continue;
-    try { await idb.put('files', { id: uid(), name: f.name, size: f.size, added: Date.now(), blob: f }); n++; } catch (_) { toast('This device is out of space for files.'); break; }
+    try { await idb.put('files', { id: uid(), name: f.name, size: f.size, added: Date.now(), blob: f, kind: isPdf(f) ? 'pdf' : 'video' }); n++; } catch (_) { toast('This device is out of space for files.'); break; }
   }
   await refreshFiles(); if (n) toast(n + ' file' + (n > 1 ? 's' : '') + ' added.');
 };
 function renderFiles() {
   const box = $('#files'); box.textContent = '';
-  if (!fileList.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Add your course PDFs (tests, finals, notes) from the Files app. They stay on this iPad, and you can write on every page.'; box.append(e); return; }
+  if (!fileList.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Add your course PDFs (tests, finals, notes) or your own videos (lecture recordings, MP4 or MOV) from the Files app. They stay on this iPad, play without ads, and you can write on every page and every moment.'; box.append(e); return; }
   for (const f of fileList) {
     const b = document.createElement('button'); b.className = 'vrow';
-    b.innerHTML = '<span class="play doc"><svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a.5.5 0 01-.5.5h-10A.5.5 0 017 20z"/><path d="M14 3.5V8h4"/></svg></span>';
-    const t = document.createElement('span'); t.className = 't'; t.textContent = f.name.replace(/\.pdf$/i, '');
+    b.innerHTML = f.kind === 'video' ? '<span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '<span class="play doc"><svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a.5.5 0 01-.5.5h-10A.5.5 0 017 20z"/><path d="M14 3.5V8h4"/></svg></span>';
+    const t = document.createElement('span'); t.className = 't'; t.textContent = f.name.replace(/\.(pdf|mp4|m4v|mov|webm)$/i, '');
     const m = document.createElement('span'); m.className = 'm';
-    if (f.notes) { const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = 'Your notes'; m.append(tg); }
+    if (f.notes) { const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = f.kind === 'video' ? f.notes + ' note' + (f.notes > 1 ? 's' : '') : 'Your notes'; m.append(tg); }
     m.append(document.createTextNode(f.pages ? f.pages + ' p' : (f.size / 1048576).toFixed(1) + ' MB'));
     const x = document.createElement('span'); x.className = 'x'; x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Remove ' + f.name);
     x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>';
     let arm = 0;
-    x.onclick = async ev => { ev.stopPropagation(); if (Date.now() - arm > 2500) { arm = Date.now(); x.style.color = '#b5473a'; toast('Tap again to remove it and its notes.'); return; } await idb.del('files', f.id); await idb.del('ink', f.id).catch(() => {}); refreshFiles(); };
+    x.onclick = async ev => { ev.stopPropagation(); if (Date.now() - arm > 2500) { arm = Date.now(); x.style.color = '#b5473a'; toast('Tap again to remove it and its notes.'); return; } await idb.del('files', f.id); await idb.del('ink', f.id).catch(() => {}); try { localStorage.removeItem('vn:' + f.id); } catch (_) {} refreshFiles(); };
     b.append(t, m, x); b.onclick = () => { location.hash = 'f-' + f.id; };
     box.append(b);
   }
@@ -1149,7 +1267,8 @@ async function openFile(id) {
   const tok = ++openToken;
   let f = null; try { f = await idb.get('files', id); } catch (_) {}
   if (!f) { toast('That file is not on this device.'); location.hash = ''; return; }
-  enterStage('pdf');
+  if (f.kind === 'video') { openLocalVideo(f); return; }
+  enterStage('pdf'); closeLocal();
   doc = { id, name: f.name, pages: [], strokes: [], images: [], undo: [], redo: [], ver: 0, dirty: false, fresh: null, extra: 0, realPages: 0 };
   layout(); fit(); setTool(S.tool); swatch(); $('#undo').disabled = $('#redo').disabled = true;
   try {
@@ -1186,7 +1305,7 @@ function openVideo(id) {
   if (MODE === 'video' && doc && doc.id === id) return;
   if (!info(id)) { custom.unshift({ id, title: '', len: '', added: Date.now() }); saveCustom(); }
   let st = null; try { st = JSON.parse(localStorage.getItem('vn:' + id) || 'null'); } catch (_) {}
-  enterStage('video');
+  enterStage('video'); closeLocal(); useYouTube();
   doc = { id, strokes: (st && st.sheet || []).map(dec), images: [], undo: [], redo: [], ver: 0, dirty: false, fresh: null, notes: st && st.notes || [], sheetT: st && st.sheet && st.sheet.length ? st.sheetT : null, editing: null };
   $('#vbox').hidden = false;
   $('#undo').disabled = $('#redo').disabled = true;
@@ -1198,6 +1317,7 @@ function leaveStage() {
   if (!MODE) return;
   persist(); if (MODE === 'video') store('vn:prog', prog);
   if (yt && yt.pauseVideo) try { yt.pauseVideo(); } catch (_) {}
+  closeLocal();
   clearInterval(ticker); openToken++;
   if (pdf) { pdf.destroy(); pdf = null; }
   const d = document; if (d.fullscreenElement || d.webkitFullscreenElement) try { (d.exitFullscreen || d.webkitExitFullscreen).call(d); } catch (_) {}
