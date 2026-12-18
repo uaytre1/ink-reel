@@ -6,7 +6,8 @@ Open a lesson (or paste any YouTube link), and the video plays with a clear ink 
 
 - **Write on the video.** Pressure-sensitive pen, highlighter, eraser, lasso, undo. The video fills the screen; the bars float on top and hide while you write. The Pencil pauses the video. Your palm does nothing: no tap gestures on the video, and the buttons and slider ignore touches while the Pencil is in use or hovering, or right after it.
 - **Colours.** 5 saved colours per tool in the toolbar (tap the active one again to change it), a palette that reads on dark videos and white pages, any colour by picker or code, six thicknesses.
-- **Scribble to erase.** Scribble back and forth over your ink to remove it; a zigzag on empty space stays as ink. Undo brings it back.
+- **Scribble to erase.** Scribble back and forth over your ink: it removes the strokes it goes over (crossed on 3+ passes), not ink it only brushes at the edge. A zigzag on empty space stays as ink. Undo brings it back.
+- **Three-finger swipe.** Left undoes, right redoes.
 - **Low pen delay.** Drawn once per screen frame and slightly ahead of the tip. Pencil hover shows where the tip will land.
 - **Keep note.** Saves what you wrote at the moment you started writing. The note comes back on screen when the video reaches that moment, and shows as a marker on the slider.
 - **Your files.** Add your own PDFs and videos (MP4, MOV) from the Files app. Write on every PDF page, with blank notes pages; your own videos play without ads, with the same timed notes. Files and notes stay in this browser (IndexedDB); nothing is uploaded.

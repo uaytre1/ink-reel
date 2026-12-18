@@ -750,18 +750,10 @@ $('#fsBtn').onclick = () => {
 
 /* ---------- scribble to erase ----------
    A scribble is a stroke that doubles back on itself again and again, drawn on top of your own ink.
-   Both must hold: (1) shape: 5+ sharp reversals and a path at least 3x as long as the scribble is wide;
-   (2) cover: it erases only strokes with most of their points inside the scribble's outline.
+   Both must hold: (1) shape: 4+ back-and-forth turns and a path at least 3x as long as the scribble is wide;
+   (2) contact: it erases the strokes it actually goes over: crossed or touched on 3+ separate passes
+   (a dot or tiny mark: on 1 pass). Ink it only brushes once at the edge stays.
    A zigzag over empty space, or ordinary writing, stays as ink. Undo brings the strokes back. */
-function hullOf(pts) {
-  const a = pts.map(q => [q[0], q[1]]).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
-  if (a.length < 3) return a;
-  const cr = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]);
-  const lo = [], up = [];
-  for (const p of a) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
-  for (let i = a.length - 1; i >= 0; i--) { const p = a[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
-  return lo.slice(0, -1).concat(up.slice(0, -1));
-}
 function scribbleShape(pts, k) {     // k = screen pixels per world unit
   if (pts.length < 10) return false;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -771,28 +763,85 @@ function scribbleShape(pts, k) {     // k = screen pixels per world unit
   const r = [pts[0]]; let len = 0, acc = 0;               // resample every 3 screen px
   for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) * k; len += d; acc += d; if (acc >= 3) { r.push(pts[i]); acc = 0; } }
   if (len < 3 * ext || r.length < 12) return false;
-  let rev = 0, last = -9;
-  for (let i = 2; i < r.length - 2; i++) {
-    const ux = r[i][0] - r[i - 2][0], uy = r[i][1] - r[i - 2][1], vx = r[i + 2][0] - r[i][0], vy = r[i + 2][1] - r[i][1];
-    const n = Math.hypot(ux, uy) * Math.hypot(vx, vy);
-    if (n && (ux * vx + uy * vy) / n < -0.6 && i - last >= 3) { rev++; last = i; }
+  // back-and-forth swings along x or y, each at least a third of the scribble's size (and 6 px): sharp or rounded turns alike
+  const swings = (vals, amp) => {
+    let dir = 0, hi = vals[0], lo = vals[0], n = 0;
+    for (const v of vals) {
+      if (v > hi) hi = v; if (v < lo) lo = v;
+      if (dir >= 0 && hi - v >= amp) { if (dir > 0) n++; dir = -1; lo = v; }
+      else if (dir <= 0 && v - lo >= amp) { if (dir < 0) n++; dir = 1; hi = v; }
+    }
+    return n;
+  };
+  const rev = Math.max(swings(r.map(q => q[0]), Math.max(6 / k, (x1 - x0) / 3)), swings(r.map(q => q[1]), Math.max(6 / k, (y1 - y0) / 3)));
+  return rev >= 4 ? [x0, y0, x1, y1] : false;
+}
+function resample(pts, step) {
+  const r = [pts[0]]; let acc = 0;
+  for (let i = 1; i < pts.length; i++) { acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (acc >= step) { r.push(pts[i]); acc = 0; } }
+  if (r[r.length - 1] !== pts[pts.length - 1]) r.push(pts[pts.length - 1]);
+  return r;
+}
+function crosses(a, b, c, d) {
+  const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  return (o(c, d, a) > 0) !== (o(c, d, b) > 0) && (o(a, b, c) > 0) !== (o(a, b, d) > 0);
+}
+function touchesStroke(q, q2, pts, reach) {     // the scribble segment q-q2 crosses the stroke, or q comes within reach of it
+  for (let j = 0; j < pts.length; j++) {
+    const a = pts[j], c = pts[Math.min(j + 1, pts.length - 1)];
+    if (segDist(q[0], q[1], a[0], a[1], c[0], c[1]) <= reach) return true;
+    if (j < pts.length - 1 && crosses(q, q2, a, c)) return true;
   }
-  return rev >= 5 ? [x0, y0, x1, y1] : false;
+  return false;
 }
 function scribbleErase(st) {
   if (!S.scribble || st.t !== 'pen' || !P()) return false;
   const bb = scribbleShape(st.pts, view.s); if (!bb) return false;
-  const poly = hullOf(st.pts); if (poly.length < 3) return false;
+  const k = view.s, path = resample(st.pts, 2 / k), sr = st.w / 2;
   const victims = P().strokes.filter(o => {
-    const b = o.bb; if (b[2] < bb[0] || b[0] > bb[2] || b[3] < bb[1] || b[1] > bb[3]) return false;
-    let n = 0; for (const q of o.pts) if (inPoly(q[0], q[1], poly)) n++;
-    return n / o.pts.length >= 0.5;
+    const b = o.bb, m = o.w + sr; if (b[2] < bb[0] - m || b[0] > bb[2] + m || b[3] < bb[1] - m || b[1] > bb[3] + m) return false;
+    const reach = (o.t === 'hl' ? o.w / 2 : o.w * 0.45) + sr + 1 / k, tiny = Math.hypot(b[2] - b[0], b[3] - b[1]) * k < 14;
+    let runs = 0, inRun = false;
+    for (let i = 0; i < path.length; i++) {
+      const q = path[i], q2 = path[Math.min(i + 1, path.length - 1)];
+      let hit = q[0] >= b[0] - reach && q[0] <= b[2] + reach && q[1] >= b[1] - reach && q[1] <= b[3] + reach && touchesStroke(q, q2, o.pts, reach);
+      if (hit && !inRun) runs++;
+      inRun = hit;
+      if (runs >= (tiny ? 1 : 3)) return true;
+    }
+    return false;
   });
   if (!victims.length) return false;
   apply({ k: 'erase', s: victims }, false); act({ k: 'erase', s: victims });
   toast(victims.length === 1 ? 'Scribbled out · Undo brings it back' : 'Scribbled out ' + victims.length + ' strokes · Undo brings them back');
   return true;
 }
+
+/* ---------- three-finger swipe: left undoes, right redoes (like iPadOS) ---------- */
+const sw3 = new Map(); let sw3max = 0, sw3view = null, sw3done = false;
+function sw3end() {
+  if (sw3max >= 3 && !sw3done) {
+    let dx = 0, dy = 0; for (const t of sw3.values()) { dx += t.x - t.x0; dy += t.y - t.y0; }
+    const n = sw3.size || 1; dx /= n; dy /= n;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+      sw3done = true;
+      if (sw3view) { Object.assign(view, sw3view); need(); }     // a PDF page must not stay scrolled sideways by the swipe
+      if (dx < 0) { if (P() && P().undo.length) { undo(); toast('Undo'); } } else if (P() && P().redo.length) { redo(); toast('Redo'); }
+    }
+  }
+}
+live.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') return;
+  if (!sw3.size) { sw3max = 0; sw3done = false; sw3view = null; }
+  sw3.set(e.pointerId, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY });
+  sw3max = Math.max(sw3max, sw3.size); if (sw3.size === 3) sw3view = { ...view };
+}, true);
+live.addEventListener('pointermove', e => { const t = sw3.get(e.pointerId); if (t) { t.x = e.clientX; t.y = e.clientY; } }, true);
+for (const ev of ['pointerup', 'pointercancel']) live.addEventListener(ev, e => {
+  if (!sw3.has(e.pointerId)) return;
+  sw3end();                                   // judged when the first finger lifts (or iPadOS cancels the touches)
+  sw3.delete(e.pointerId);
+}, true);
 
 /* ---------- Apple Pencil hover (Pencil Pro, Pencil 2 on M2 and later iPads) ----------
    Safari reports a hovering Pencil as a pen pointer with no buttons: show where the tip will land. */
