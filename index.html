@@ -681,20 +681,27 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 
 /* ---------- bars: out of the way while you write, never triggered by a palm ---------- */
 let lastPen = 0, blockClick = 0, touchesDown = 0, bareT = 0;
-addEventListener('pointerdown', e => { if (e.pointerType === 'pen') lastPen = Date.now(); if (e.pointerType === 'touch') touchesDown++; }, true);
+// Palms are judged by timing, not contact size: iPad reports ordinary fingertips as wide touches.
+// A touch counts as a palm only while the Pencil is in use (or was a moment ago) or another finger is already down.
+const PEN_WINDOW = 700;
+const penRecent = () => Date.now() - lastPen < PEN_WINDOW;
+addEventListener('pointerdown', e => { if (e.pointerType === 'pen') lastPen = Date.now(); if (e.pointerType === 'touch') touchesDown = e.isPrimary ? 1 : touchesDown + 1; }, true);
+addEventListener('pointermove', e => { if (e.pointerType === 'pen' && (e.buttons || e.pressure)) lastPen = Date.now(); }, true);
 addEventListener('pointerup', e => { if (e.pointerType === 'touch') touchesDown = Math.max(0, touchesDown - 1); }, true);
 addEventListener('pointercancel', e => { if (e.pointerType === 'touch') touchesDown = Math.max(0, touchesDown - 1); }, true);
-const palmLike = e => e.pointerType === 'touch' && (Date.now() - lastPen < 1500 || e.width > 30 || e.height > 30 || touchesDown > 1);
+const palmLike = e => e.pointerType === 'touch' && (penRecent() || touchesDown > 1);
 stage.addEventListener('pointerdown', e => {
   if (!e.target.closest('.guard') || !palmLike(e)) return;
   e.preventDefault(); e.stopPropagation(); blockClick = Date.now() + 800;
 }, true);
 stage.addEventListener('click', e => { if (Date.now() < blockClick && e.target.closest('.guard')) { e.preventDefault(); e.stopPropagation(); } }, true);
-stage.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.guard') && (Date.now() - lastPen < 1500 || e.touches.length > 1)) e.preventDefault(); }, { passive: false, capture: true });
+stage.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.guard') && (penRecent() || e.touches.length > 1)) e.preventDefault(); }, { passive: false, capture: true });
 function bare(on) { clearTimeout(bareT); if (on && MODE === 'video' && S.framed) on = false; stage.classList.toggle('bare', on); if (on) hidePops(); }
 function showBars(stay) { bare(false); if (!stay && MODE === 'video' && playing) bareT = setTimeout(() => { if (playing && !stage.querySelector('.pop:not([hidden])')) bare(true); }, 3000); }
 $('#handle').onclick = () => showBars(true);
 $('#hideBtn').onclick = () => bare(true);
+const standalone = navigator.standalone === true || (matchMedia && matchMedia('(display-mode: standalone)').matches);
+if (standalone) $('#fsBtn').hidden = true;   // a Home Screen app is already full screen
 $('#fsBtn').onclick = () => {
   const d = document, el = d.documentElement;
   if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
