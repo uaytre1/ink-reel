@@ -105,6 +105,25 @@ footer{max-width:840px;margin:40px auto 0;color:var(--muted);font-size:13px}
 #base,#ink{pointer-events:none}
 #live{touch-action:none;cursor:crosshair;z-index:3}
 #stage.ytmode #live,#stage.needtap #live{pointer-events:none}
+#stage.framed #hideBtn,#stage.framed #handle{display:none}
+.seg2{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
+.seg2 button{flex:1;height:34px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted);padding:0 12px;white-space:nowrap}
+.seg2 button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#layoutPick{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(560px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:22px;display:flex;flex-direction:column;gap:4px}
+#layoutPick>b{font:600 20px/1.2 "Inter Tight",system-ui,sans-serif}
+#layoutPick>span{font-size:14px;color:var(--muted);margin-bottom:12px}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.picks button{display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+.picks button:hover{border-color:var(--acc)}
+.picks button b{font-size:15px;font-weight:600}
+.picks button span{font-size:13px;color:var(--muted);line-height:1.4}
+.ill{position:relative;display:block;height:92px;border-radius:10px;background:#eeece6;overflow:hidden}
+.ill em{position:absolute;background:#1d2127;border-radius:4px}
+.ill u,.ill s{position:absolute;left:22%;right:22%;height:10px;border-radius:5px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.ill.full{background:#1d2127}.ill.full em{inset:0;border-radius:0;background:#2b3038}
+.ill.full u{top:7px}.ill.full s{bottom:7px}
+.ill.framed u{top:7px}.ill.framed s{bottom:7px}.ill.framed em{left:10%;right:10%;top:23px;bottom:23px}
+@media (max-width:520px){.picks{grid-template-columns:minmax(0,1fr)}}
 #tapHint{position:absolute;left:50%;top:50%;transform:translate(-50%,64px);z-index:4;pointer-events:none;background:rgba(255,255,255,.95);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;box-shadow:var(--shadow);white-space:nowrap}
 #stage.framed[data-mode=video]{background:#eeece6}
 #stage.framed #vbox{border-radius:14px;box-shadow:0 2px 6px rgba(29,33,39,.08),0 20px 50px rgba(29,33,39,.14)}
@@ -228,6 +247,7 @@ background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-fil
     <span class="sep"></span>
     <button class="b" id="pomoBtn" aria-label="Focus timer" data-mode="focus" data-run="false"><svg class="mini" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#e7e4dd"/><circle id="miniPrg" cx="12" cy="12" r="9" stroke="currentColor" stroke-dasharray="56.55" stroke-dashoffset="56.55" stroke-linecap="round"/></svg><span id="pomoTxt">25:00</span></button>
     <button class="b v-only" id="notesBtn" aria-label="Kept notes" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 3.5h8l4 4V20a.5.5 0 01-.5.5h-11A.5.5 0 017 20z"/><path d="M15 3.5V8h4M10 12h6M10 16h4"/></svg></button>
+    <button class="b v-only" id="layoutBtn" aria-label="Switch layout: full screen or framed"><svg viewBox="0 0 24 24" id="layoutIco"></svg></button>
     <button class="b" id="setBtn" aria-label="More options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
     <button class="b" id="fsBtn" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button class="b" id="hideBtn" aria-label="Hide the bars"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -243,11 +263,19 @@ background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-fil
     <button class="pill primary" id="keepBtn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Keep note</button>
     <button class="pill" id="clearBtn">Clear</button>
   </div>
+  <div id="layoutPick" class="guard" hidden role="dialog" aria-label="Choose a video layout">
+    <b>How do you want the video?</b>
+    <span>You can switch any time from the top bar.</span>
+    <div class="picks">
+      <button data-l="full"><i class="ill full"><em></em><u></u><s></s></i><b>Full screen</b><span>Biggest video and the most room to write. Bars float and hide while you write.</span></button>
+      <button data-l="framed"><i class="ill framed"><u></u><em></em><s></s></i><b>Framed</b><span>Bars stay above and below. Nothing ever covers the video.</span></button>
+    </div>
+  </div>
   <button id="handle" class="guard" aria-label="Show the bars"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
   <div class="pop" id="swPop" hidden><div class="lbl">Colour</div><div class="row" id="colors" style="max-width:300px"></div><div class="lbl">Thickness</div><div class="row" id="widths"></div></div>
   <div class="pop" id="paperPop" hidden>
-    <div class="lbl v-only">Layout</div>
-    <button class="chip v-only" id="framedOpt" aria-pressed="false">Framed: bars never cover the video</button>
+    <div class="lbl v-only">Video layout</div>
+    <div class="seg2 v-only" id="layoutSeg" role="group" aria-label="Video layout"><button data-l="full">Full screen</button><button data-l="framed">Framed</button></div>
     <div class="lbl v-only">While you write</div>
     <button class="chip v-only" id="pauseOpt" aria-pressed="true">Pause the video when the Pencil touches</button>
     <button class="chip v-only" id="autoOpt" aria-pressed="false">Keep the note and clear when the video plays</button>
@@ -283,13 +311,13 @@ const PW = 1000, GAP = 28;     // PDF page width in page units, gap between page
 const uid = () => Math.random().toString(36).slice(2, 10);
 let W = 0, H = 0, DPR = 1;
 const view = { x: 0, y: 0, s: 1 };
-const S = { tool: 'pen', pen: { c: PEN_COLORS[0], w: PEN_W[1] }, hl: { c: HL_COLORS[0], w: HL_W[1] }, finger: false, penSeen: false, pause: true, auto: false, framed: false };
+const S = { tool: 'pen', pen: { c: PEN_COLORS[0], w: PEN_W[1] }, hl: { c: HL_COLORS[0], w: HL_W[1] }, finger: false, penSeen: false, pause: true, auto: false, framed: false, layoutChosen: false };
 let MODE = null;               // 'video' | 'pdf' | null (library)
 let doc = null, aiT = 0;
 const P = () => doc;
-function applySettings(o) { if (!o || typeof o !== 'object') return; for (const k of ['pen', 'hl', 'finger', 'pause', 'auto', 'framed']) if (o[k] !== undefined) S[k] = typeof o[k] === 'object' ? { ...S[k], ...o[k] } : o[k]; }
+function applySettings(o) { if (!o || typeof o !== 'object') return; for (const k of ['pen', 'hl', 'finger', 'pause', 'auto', 'framed', 'layoutChosen']) if (o[k] !== undefined) S[k] = typeof o[k] === 'object' ? { ...S[k], ...o[k] } : o[k]; }
 try { applySettings(JSON.parse(localStorage.getItem('vn:settings') || 'null')); } catch (_) {}
-function saveSettings() { try { localStorage.setItem('vn:settings', JSON.stringify({ pen: S.pen, hl: S.hl, finger: S.finger, pause: S.pause, auto: S.auto, framed: S.framed })); } catch (_) {} }
+function saveSettings() { try { localStorage.setItem('vn:settings', JSON.stringify({ pen: S.pen, hl: S.hl, finger: S.finger, pause: S.pause, auto: S.auto, framed: S.framed, layoutChosen: S.layoutChosen })); } catch (_) {} }
 function fireWake() {} function scheduleCheck() {} function armStuck() {} function buildCards() {} function saveImage() {}
 const fmt = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
 
@@ -426,8 +454,9 @@ function layout() {
     // Framed: the bars stay visible above and below and the video fits between them.
     const top = S.framed ? $('#bar').offsetTop + $('#bar').offsetHeight + 10 : 0;
     const bot = S.framed ? H - $('#ctl').offsetTop + 10 : 0;
-    const aw = S.framed ? W - 24 : W, ah = H - top - bot;
-    const w = Math.min(aw, ah * 16 / 9), h = w * 9 / 16, x = (W - w) / 2, y = top + (ah - h) / 2;
+    const side = S.framed && !$('#notes').hidden && W > 820 ? 320 : 0;   // in Framed, the notes panel never covers the video
+    const aw = S.framed ? W - 24 - side : W, ah = H - top - bot;
+    const w = Math.min(aw, ah * 16 / 9), h = w * 9 / 16, x = (S.framed ? 12 : 0) + (aw - w) / 2, y = top + (ah - h) / 2;
     stage.classList.toggle('framed', S.framed);
     Object.assign($('#vbox').style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
     // YouTube pins its title bar and its bottom buttons to the player's edges, not the picture's:
@@ -435,6 +464,7 @@ function layout() {
     const crop = Math.round(Math.max(56, Math.min(90, h * 0.12)));
     Object.assign($('#vframe').style, { top: -crop + 'px', height: (h + 2 * crop) + 'px' });
     view.s = w / VW; view.x = -x / view.s; view.y = -y / view.s;
+    Object.assign($('#tapHint').style, { left: (x + w / 2) + 'px', top: (y + h / 2) + 'px' });
   }
   render(); drawLive(); paintMarks();
 }
@@ -702,9 +732,22 @@ function openPop(pop, anchor) {
 function hidePops() { $('#swPop').hidden = true; $('#paperPop').hidden = true; $('#pomoPop').hidden = true; }
 $('#sw').onclick = () => { if (S.tool === 'eraser' || S.tool === 'lasso') setTool('pen'); buildSw(); openPop($('#swPop'), $('#sw')); };
 $('#setBtn').onclick = () => { optUI(); openPop($('#paperPop'), $('#setBtn')); };
-function optUI() { $('#framedOpt').setAttribute('aria-pressed', S.framed); $('#pauseOpt').setAttribute('aria-pressed', S.pause); $('#autoOpt').setAttribute('aria-pressed', S.auto); $('#fingerBtn').setAttribute('aria-pressed', S.finger); $('#ytOpt').setAttribute('aria-pressed', stage.classList.contains('ytmode')); }
+function optUI() { $('#layoutSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.l === 'framed') === S.framed)); layoutIcon(); $('#pauseOpt').setAttribute('aria-pressed', S.pause); $('#autoOpt').setAttribute('aria-pressed', S.auto); $('#fingerBtn').setAttribute('aria-pressed', S.finger); $('#ytOpt').setAttribute('aria-pressed', stage.classList.contains('ytmode')); }
 $('#pauseOpt').onclick = () => { S.pause = !S.pause; saveSettings(); optUI(); };
-$('#framedOpt').onclick = () => { S.framed = !S.framed; saveSettings(); optUI(); bare(false); layout(); };
+/* two layouts, both first class: Full screen (bars float) and Framed (bars outside the video) */
+function layoutIcon() {
+  // the icon shows the layout you would switch to
+  $('#layoutIco').innerHTML = S.framed ? '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="8" y="8" width="8" height="8" rx="1"/>' : '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 8h17M3.5 16h17"/>';
+  $('#layoutBtn').setAttribute('aria-label', S.framed ? 'Switch to full screen' : 'Switch to framed');
+}
+function setLayout(l, quiet) {
+  S.framed = l === 'framed'; S.layoutChosen = true; saveSettings(); optUI();
+  $('#layoutPick').hidden = true; bare(false); layout();
+  if (!quiet) hint(S.framed ? 'Framed: the bars stay outside the video.' : 'Full screen: the bars hide while you write. The arrow brings them back.');
+}
+$('#layoutSeg').querySelectorAll('button').forEach(b => b.onclick = () => setLayout(b.dataset.l));
+$('#layoutBtn').onclick = () => setLayout(S.framed ? 'full' : 'framed');
+$('#layoutPick').querySelectorAll('.picks button').forEach(b => b.onclick = () => setLayout(b.dataset.l));
 $('#autoOpt').onclick = () => { S.auto = !S.auto; saveSettings(); optUI(); };
 $('#fingerBtn').onclick = () => { S.finger = !S.finger; saveSettings(); optUI(); };
 $('#ytOpt').onclick = () => { const on = !stage.classList.contains('ytmode'); stage.classList.toggle('ytmode', on); optUI(); hint(on ? 'Taps go to YouTube. Turn this off to write again.' : 'Writing on the video.'); };
@@ -878,8 +921,8 @@ function renderNotes() {
     row.append(open, del); box.append(row);
   }
 }
-$('#notesBtn').onclick = () => { const n = $('#notes'); n.hidden = !n.hidden; $('#notesBtn').setAttribute('aria-pressed', !n.hidden); };
-$('#closeNotes').onclick = () => { $('#notes').hidden = true; $('#notesBtn').setAttribute('aria-pressed', false); };
+$('#notesBtn').onclick = () => { const n = $('#notes'); n.hidden = !n.hidden; $('#notesBtn').setAttribute('aria-pressed', !n.hidden); if (S.framed) layout(); };
+$('#closeNotes').onclick = () => { $('#notes').hidden = true; $('#notesBtn').setAttribute('aria-pressed', false); if (S.framed) layout(); };
 
 /* ---------- saving ---------- */
 let saveT = 0;
@@ -1055,7 +1098,7 @@ function enterStage(mode) {
   if (MODE && doc) persist();
   MODE = mode; stage.dataset.mode = mode;
   $('#lib').hidden = true; stage.hidden = false; stage.classList.remove('ytmode');
-  sel = null; ghost = []; ghostId = null; $('#selbar').hidden = true; $('#noteChip').hidden = true; hidePops();
+  sel = null; ghost = []; ghostId = null; $('#selbar').hidden = true; $('#noteChip').hidden = true; $('#layoutPick').hidden = true; hidePops();
   $('#vbox').hidden = mode !== 'video';
   if (mode !== 'video') { $('#notes').hidden = true; if (yt && yt.pauseVideo) try { yt.pauseVideo(); } catch (_) {} }
   showBars(true);
@@ -1069,7 +1112,8 @@ function openVideo(id) {
   doc = { id, strokes: (st && st.sheet || []).map(dec), images: [], undo: [], redo: [], ver: 0, dirty: false, fresh: null, notes: st && st.notes || [], sheetT: st && st.sheet && st.sheet.length ? st.sheetT : null, editing: null };
   $('#vbox').hidden = false;
   $('#undo').disabled = $('#redo').disabled = true;
-  layout(); setTool(S.tool); swatch(); renderNotes(); cue(id); paintScrub(0); needTap(!started);
+  layout(); setTool(S.tool); swatch(); renderNotes(); cue(id); paintScrub(0); needTap(!started); optUI();
+  $('#layoutPick').hidden = S.layoutChosen;
   if (!localStorage.getItem('vn:seenHelp2')) { hint('Write with your Pencil. Your palm does nothing. Tap the arrow to bring the bars back.'); try { localStorage.setItem('vn:seenHelp2', '1'); } catch (_) {} }
 }
 function leaveStage() {
