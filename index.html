@@ -104,7 +104,10 @@ footer{max-width:840px;margin:40px auto 0;color:var(--muted);font-size:13px}
 #stage canvas{position:absolute;left:0;top:0;display:block;z-index:2}
 #base,#ink{pointer-events:none}
 #live{touch-action:none;cursor:crosshair;z-index:3}
-#stage.ytmode #live{pointer-events:none}
+#stage.ytmode #live,#stage.needtap #live{pointer-events:none}
+#tapHint{position:absolute;left:50%;top:50%;transform:translate(-50%,64px);z-index:4;pointer-events:none;background:rgba(255,255,255,.95);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;box-shadow:var(--shadow);white-space:nowrap}
+#stage.framed[data-mode=video]{background:#eeece6}
+#stage.framed #vbox{border-radius:14px;box-shadow:0 2px 6px rgba(29,33,39,.08),0 20px 50px rgba(29,33,39,.14)}
 .float{position:absolute;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100vw - 20px);display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;
 background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:5px 6px;z-index:5;transition:transform .25s ease,opacity .25s ease}
 #bar{top:calc(var(--sat) + 10px)}
@@ -209,6 +212,7 @@ background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-fil
   <canvas id="base"></canvas><canvas id="ink"></canvas><canvas id="live"></canvas>
   <div id="noteChip" class="guard" hidden><span id="noteChipT"></span><button id="noteEdit">Edit</button></div>
   <div id="hint" hidden></div>
+  <div id="tapHint" hidden>Tap the video to start it</div>
   <div id="bar" class="float guard" role="toolbar" aria-label="Tools">
     <button class="b" id="backBtn" aria-label="Back to the library"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     <span id="pgInfo" class="p-only"></span>
@@ -242,6 +246,8 @@ background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-fil
   <button id="handle" class="guard" aria-label="Show the bars"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
   <div class="pop" id="swPop" hidden><div class="lbl">Colour</div><div class="row" id="colors" style="max-width:300px"></div><div class="lbl">Thickness</div><div class="row" id="widths"></div></div>
   <div class="pop" id="paperPop" hidden>
+    <div class="lbl v-only">Layout</div>
+    <button class="chip v-only" id="framedOpt" aria-pressed="false">Framed: bars never cover the video</button>
     <div class="lbl v-only">While you write</div>
     <button class="chip v-only" id="pauseOpt" aria-pressed="true">Pause the video when the Pencil touches</button>
     <button class="chip v-only" id="autoOpt" aria-pressed="false">Keep the note and clear when the video plays</button>
@@ -277,13 +283,13 @@ const PW = 1000, GAP = 28;     // PDF page width in page units, gap between page
 const uid = () => Math.random().toString(36).slice(2, 10);
 let W = 0, H = 0, DPR = 1;
 const view = { x: 0, y: 0, s: 1 };
-const S = { tool: 'pen', pen: { c: PEN_COLORS[0], w: PEN_W[1] }, hl: { c: HL_COLORS[0], w: HL_W[1] }, finger: false, penSeen: false, pause: true, auto: false };
+const S = { tool: 'pen', pen: { c: PEN_COLORS[0], w: PEN_W[1] }, hl: { c: HL_COLORS[0], w: HL_W[1] }, finger: false, penSeen: false, pause: true, auto: false, framed: false };
 let MODE = null;               // 'video' | 'pdf' | null (library)
 let doc = null, aiT = 0;
 const P = () => doc;
-function applySettings(o) { if (!o || typeof o !== 'object') return; for (const k of ['pen', 'hl', 'finger', 'pause', 'auto']) if (o[k] !== undefined) S[k] = typeof o[k] === 'object' ? { ...S[k], ...o[k] } : o[k]; }
+function applySettings(o) { if (!o || typeof o !== 'object') return; for (const k of ['pen', 'hl', 'finger', 'pause', 'auto', 'framed']) if (o[k] !== undefined) S[k] = typeof o[k] === 'object' ? { ...S[k], ...o[k] } : o[k]; }
 try { applySettings(JSON.parse(localStorage.getItem('vn:settings') || 'null')); } catch (_) {}
-function saveSettings() { try { localStorage.setItem('vn:settings', JSON.stringify({ pen: S.pen, hl: S.hl, finger: S.finger, pause: S.pause, auto: S.auto })); } catch (_) {} }
+function saveSettings() { try { localStorage.setItem('vn:settings', JSON.stringify({ pen: S.pen, hl: S.hl, finger: S.finger, pause: S.pause, auto: S.auto, framed: S.framed })); } catch (_) {} }
 function fireWake() {} function scheduleCheck() {} function armStuck() {} function buildCards() {} function saveImage() {}
 const fmt = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
 
@@ -416,8 +422,13 @@ function sizeCanvases() {
 function layout() {
   sizeCanvases();
   if (MODE === 'video') {
-    // the video fills the screen (16:9, letterboxed); the bars float on top
-    const w = Math.min(W, H * 16 / 9), h = w * 9 / 16, x = (W - w) / 2, y = (H - h) / 2;
+    // Full screen: the video fills the screen (16:9, letterboxed) and the bars float on top.
+    // Framed: the bars stay visible above and below and the video fits between them.
+    const top = S.framed ? $('#bar').offsetTop + $('#bar').offsetHeight + 10 : 0;
+    const bot = S.framed ? H - $('#ctl').offsetTop + 10 : 0;
+    const aw = S.framed ? W - 24 : W, ah = H - top - bot;
+    const w = Math.min(aw, ah * 16 / 9), h = w * 9 / 16, x = (W - w) / 2, y = top + (ah - h) / 2;
+    stage.classList.toggle('framed', S.framed);
     Object.assign($('#vbox').style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
     // YouTube pins its title bar and its bottom buttons to the player's edges, not the picture's:
     // a taller player keeps the picture the same size and pushes those strips outside the clipped box
@@ -650,7 +661,7 @@ stage.addEventListener('pointerdown', e => {
 }, true);
 stage.addEventListener('click', e => { if (Date.now() < blockClick && e.target.closest('.guard')) { e.preventDefault(); e.stopPropagation(); } }, true);
 stage.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.guard') && (Date.now() - lastPen < 1500 || e.touches.length > 1)) e.preventDefault(); }, { passive: false, capture: true });
-function bare(on) { clearTimeout(bareT); stage.classList.toggle('bare', on); if (on) hidePops(); }
+function bare(on) { clearTimeout(bareT); if (on && MODE === 'video' && S.framed) on = false; stage.classList.toggle('bare', on); if (on) hidePops(); }
 function showBars(stay) { bare(false); if (!stay && MODE === 'video' && playing) bareT = setTimeout(() => { if (playing && !stage.querySelector('.pop:not([hidden])')) bare(true); }, 3000); }
 $('#handle').onclick = () => showBars(true);
 $('#hideBtn').onclick = () => bare(true);
@@ -691,8 +702,9 @@ function openPop(pop, anchor) {
 function hidePops() { $('#swPop').hidden = true; $('#paperPop').hidden = true; $('#pomoPop').hidden = true; }
 $('#sw').onclick = () => { if (S.tool === 'eraser' || S.tool === 'lasso') setTool('pen'); buildSw(); openPop($('#swPop'), $('#sw')); };
 $('#setBtn').onclick = () => { optUI(); openPop($('#paperPop'), $('#setBtn')); };
-function optUI() { $('#pauseOpt').setAttribute('aria-pressed', S.pause); $('#autoOpt').setAttribute('aria-pressed', S.auto); $('#fingerBtn').setAttribute('aria-pressed', S.finger); $('#ytOpt').setAttribute('aria-pressed', stage.classList.contains('ytmode')); }
+function optUI() { $('#framedOpt').setAttribute('aria-pressed', S.framed); $('#pauseOpt').setAttribute('aria-pressed', S.pause); $('#autoOpt').setAttribute('aria-pressed', S.auto); $('#fingerBtn').setAttribute('aria-pressed', S.finger); $('#ytOpt').setAttribute('aria-pressed', stage.classList.contains('ytmode')); }
 $('#pauseOpt').onclick = () => { S.pause = !S.pause; saveSettings(); optUI(); };
+$('#framedOpt').onclick = () => { S.framed = !S.framed; saveSettings(); optUI(); bare(false); layout(); };
 $('#autoOpt').onclick = () => { S.auto = !S.auto; saveSettings(); optUI(); };
 $('#fingerBtn').onclick = () => { S.finger = !S.finger; saveSettings(); optUI(); };
 $('#ytOpt').onclick = () => { const on = !stage.classList.contains('ytmode'); stage.classList.toggle('ytmode', on); optUI(); hint(on ? 'Taps go to YouTube. Turn this off to write again.' : 'Writing on the video.'); };
@@ -718,7 +730,10 @@ function onInkStart() {
 }
 
 /* ---------- the YouTube player ---------- */
-let yt = null, ytReady = null, playing = false, ticker = 0, speedI = 0;
+let yt = null, ytReady = null, playing = false, ticker = 0, speedI = 0, started = false;
+/* iPad only lets a YouTube video start from a tap on the video itself. Until it has played once,
+   taps go straight to the player and a hint says so; after that the writing sheet takes over. */
+function needTap(on) { stage.classList.toggle('needtap', on); $('#tapHint').hidden = !on; }
 const SPEEDS = [1, 1.25, 1.5, 1.75, 2, 0.75];
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); }); }
 function loadAPI() {
@@ -731,9 +746,9 @@ async function cue(id) {
   await loadAPI();
   if (MODE !== 'video') return;
   if (yt) { yt.cueVideoById(id); return; }
-  yt = new YT.Player('ytp', { videoId: id, width: '100%', height: '100%', host: 'https://www.youtube-nocookie.com',
+  yt = new YT.Player('ytp', { videoId: id, width: '100%', height: '100%',
     playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 0, fs: 0, iv_load_policy: 3, disablekb: 1, cc_load_policy: 0 },
-    events: { onStateChange: e => { playing = e.data === 1; playIcon(); if (playing) onPlay(); else if (Date.now() - lastPen > 1500 && inkId === null) showBars(true); }, onReady: () => { yt.setPlaybackRate(SPEEDS[speedI]); paintMarks(); } } });
+    events: { onStateChange: e => { playing = e.data === 1; playIcon(); if (playing) { if (!started) { started = true; needTap(false); } onPlay(); } else if (Date.now() - lastPen > 1500 && inkId === null) showBars(true); }, onReady: () => { yt.setPlaybackRate(SPEEDS[speedI]); paintMarks(); } } });
 }
 const now = () => (yt && yt.getCurrentTime ? yt.getCurrentTime() : 0);
 const dur = () => (yt && yt.getDuration ? yt.getDuration() : 0);
@@ -741,7 +756,12 @@ function playIcon() {
   $('#playIco').innerHTML = playing ? '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>' : '<path d="M7 4.5v15l12.5-7.5z"/>';
   $('#playBtn').setAttribute('aria-label', playing ? 'Pause' : 'Play');
 }
-function togglePlay() { if (!yt || !yt.playVideo) return; playing ? yt.pauseVideo() : yt.playVideo(); }
+function togglePlay() {
+  if (!yt || !yt.playVideo) return;
+  if (playing) { yt.pauseVideo(); return; }
+  yt.playVideo();
+  if (!started) setTimeout(() => { if (!playing) { needTap(true); hint('Tap the video itself once to start it. iPad needs that first tap.'); } }, 1500);
+}
 function seekTo(t) { if (yt && yt.seekTo) { yt.seekTo(Math.max(0, Math.min(dur() || t, t)), true); setTimeout(tick, 60); } }
 $('#playBtn').onclick = togglePlay;
 $('#backTen').onclick = () => seekTo(now() - 10);
@@ -1049,7 +1069,7 @@ function openVideo(id) {
   doc = { id, strokes: (st && st.sheet || []).map(dec), images: [], undo: [], redo: [], ver: 0, dirty: false, fresh: null, notes: st && st.notes || [], sheetT: st && st.sheet && st.sheet.length ? st.sheetT : null, editing: null };
   $('#vbox').hidden = false;
   $('#undo').disabled = $('#redo').disabled = true;
-  layout(); setTool(S.tool); swatch(); renderNotes(); cue(id); paintScrub(0);
+  layout(); setTool(S.tool); swatch(); renderNotes(); cue(id); paintScrub(0); needTap(!started);
   if (!localStorage.getItem('vn:seenHelp2')) { hint('Write with your Pencil. Your palm does nothing. Tap the arrow to bring the bars back.'); try { localStorage.setItem('vn:seenHelp2', '1'); } catch (_) {} }
 }
 function leaveStage() {
