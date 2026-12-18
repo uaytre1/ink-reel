@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f1115">
+<title>InkReel · Calculus video notebook</title>
+<meta name="description" content="Watch Calculus I lessons and write on top of the video with an Apple Pencil. Notes are kept at the moment you wrote them.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#15181d;--muted:#6c6f76;--line:#e6e4df;--ui:#fff;--ui2:#f1f0ec;--accent:#2f6fe4;--band:#14161c;--lime:#d7f36b;
+--shadow:0 8px 30px rgba(10,12,18,.18),0 1px 3px rgba(10,12,18,.1);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#fff;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+[hidden]{display:none!important}
+
+/* library */
+#lib{height:100%;overflow:auto;-webkit-overflow-scrolling:touch}
+#lib header{background:var(--band);color:#fff;padding:calc(var(--sat) + 34px) 20px 30px}
+#lib header>div,#lib main,#lib nav>div{max-width:820px;margin:0 auto}
+#lib h1{font:700 40px/1.02 "Inter Tight",system-ui,sans-serif;margin:0 0 12px;letter-spacing:-.01em}
+#lib header p{margin:0;color:#c9ccd3;max-width:560px}
+#lib header b{color:var(--lime);font-weight:600}
+.how{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-size:14px;color:#c9ccd3}
+.how span{display:flex;align-items:center;gap:8px}
+.how i{width:22px;height:22px;border-radius:50%;background:#2a2e38;color:#fff;font-style:normal;font-weight:700;font-size:12px;display:grid;place-items:center}
+#paste{display:flex;gap:8px;margin-top:20px;max-width:560px}
+#paste input{flex:1;height:48px;border-radius:12px;border:1px solid #2f333d;background:#1d2027;color:#fff;padding:0 14px;font:inherit;font-size:16px}
+#paste input::placeholder{color:#8b909b}
+#paste button{height:48px;padding:0 18px;border-radius:12px;background:var(--lime);color:#15181d;font-weight:700}
+.vrow .x{flex:none;width:36px;height:36px;border-radius:9px;color:var(--muted);display:grid;place-items:center}
+/* brand, dashboard, timer */
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:.01em;color:#fff;margin-bottom:18px}
+.logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--lime) 0 50%,#6ea8ff 50% 100%);box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
+.dash{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;margin-top:26px}
+.card{background:#1d2027;border:1px solid #2a2e38;border-radius:18px;padding:16px;color:#e9ebf0}
+.stats{grid-column:1 / -1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stats>div:not(.week){display:flex;flex-direction:column;gap:2px}
+.stats b{font:700 30px/1.05 "Inter Tight",system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:#9aa0ab}
+.week{grid-column:1 / -1;display:flex;gap:8px;align-items:flex-end;height:64px;padding-top:8px;border-top:1px solid #2a2e38;margin-top:4px}
+.week .d{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.week .bar{width:100%;max-width:34px;border-radius:6px 6px 3px 3px;background:#2f3440;min-height:4px}
+.week .d.today .bar{background:var(--lime)}
+.week .d span{font-size:11px;color:#8b909b}
+.examCard{display:flex;flex-direction:column;gap:6px}
+.examCard .k{font-size:13px;color:#9aa0ab;font-weight:600}
+.examCard .big{font:700 34px/1.05 "Inter Tight",system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.examCard .sub{font-size:14px;color:#c9ccd3}
+.examCard form{display:flex;flex-direction:column;gap:8px}
+.examCard input{height:40px;border-radius:10px;border:1px solid #2f333d;background:#15181e;color:#fff;padding:0 10px;font:inherit;font-size:16px;color-scheme:dark}
+.lnk{color:#9cc0ff;font-size:13px;font-weight:600;align-self:flex-start;padding:4px 0}
+.pomo{display:flex;align-items:center;gap:16px}
+.ring{position:relative;width:118px;height:118px;flex:none}
+.ring svg{width:118px;height:118px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .trk{stroke:#2f3440}
+.ring .prg{stroke:var(--lime);stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+.ring.brk .prg{stroke:#6ea8ff}
+.ring .tm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .tm b{font:700 26px/1 "Inter Tight",system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.ring .tm span{font-size:12px;color:#9aa0ab;margin-top:4px}
+.pctl{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pctl .row{gap:6px}
+.pbtn{height:40px;padding:0 16px;border-radius:12px;background:var(--lime);color:#15181d;font-weight:700}
+.pbtn.ghost{background:rgba(255,255,255,.08);color:#e9ebf0;font-weight:600}
+.len{height:32px;padding:0 10px;border-radius:9px;background:rgba(255,255,255,.06);color:#c9ccd3;font-size:13px;font-weight:600}
+.len[aria-pressed=true]{background:rgba(215,243,107,.16);color:var(--lime)}
+.dots{display:flex;gap:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#2f3440}
+.dots i.on{background:var(--lime)}
+#pomoBtn{width:auto;padding:0 10px;gap:8px;display:flex;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+#pomoBtn .mini{width:20px;height:20px;transform:rotate(-90deg)}
+#pomoBtn .mini circle{fill:none;stroke-width:3.2}
+#pomoBtn[data-mode=break]{color:#9cc0ff}
+#pomoBtn[data-run=true][data-mode=focus]{color:var(--lime)}
+#pomoPop{padding:16px}
+.prog{height:4px;border-radius:2px;background:#ecebe6;overflow:hidden;width:64px}
+.prog i{display:block;height:100%;background:#2f9e44}
+@media (max-width:700px){.dash{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pomo{gap:12px}}
+#lib nav{position:sticky;top:0;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:2}
+#lib nav>div{display:flex;gap:8px;overflow-x:auto;padding:10px 20px;scrollbar-width:none}
+#lib nav a{flex:none;padding:7px 13px;border-radius:999px;background:var(--ui2);color:inherit;text-decoration:none;font-size:14px;font-weight:600}
+#lib main{padding:6px 20px 70px}
+#lib h2{font:700 22px/1.2 "Inter Tight",system-ui,sans-serif;margin:34px 0 2px;scroll-margin-top:64px}
+.sec{font-size:13px;font-weight:700;color:var(--muted);margin:18px 0 2px;text-transform:none}
+.vrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 4px;border-bottom:1px solid var(--line);min-height:56px}
+.vrow .play{flex:none;width:36px;height:36px;border-radius:50%;background:var(--band);color:#fff;display:grid;place-items:center}
+.vrow .play svg{width:16px;height:16px;fill:#fff;stroke:none}
+.vrow .t{flex:1;font-weight:500;line-height:1.35}
+.vrow .m{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{font-size:12px;font-weight:700;color:#1d5c1a;background:#e4f6d2;border-radius:6px;padding:2px 7px}
+footer{max-width:820px;margin:40px auto 0;color:var(--muted);font-size:13px}
+
+/* player */
+#player{position:fixed;inset:0;background:#0f1115;overflow:hidden;color:#e9ebf0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:none}
+#vbox{position:absolute;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45);z-index:1}
+#vbox>div,#vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#player canvas{position:absolute;left:0;top:0;display:block;z-index:2}
+#base,#ink{pointer-events:none}
+#live{touch-action:none;cursor:crosshair;z-index:3}
+#player.videomode #live{pointer-events:none}
+#bar,#ctl{position:absolute;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100vw - 20px);display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;
+background:rgba(28,31,38,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:var(--shadow);padding:5px 6px;z-index:5}
+#bar{top:calc(var(--sat) + 10px)}
+#ctl{bottom:calc(var(--sab) + 12px);gap:6px;padding:6px 8px}
+.b{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;color:#d8dbe2;position:relative}
+.b:hover{background:rgba(255,255,255,.07)}
+.b[aria-pressed=true]{background:rgba(47,111,228,.25);color:#9cc0ff}
+.b:disabled{opacity:.3;cursor:default;background:none}
+.sep{width:1px;height:26px;background:rgba(255,255,255,.12);margin:0 4px}
+#vtitle{max-width:230px;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;color:#fff}
+#sw{width:42px;height:42px;border-radius:11px;display:grid;place-items:center}
+#sw i{display:block;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #1c1f26,0 0 0 3px rgba(255,255,255,.35)}
+.pill{height:36px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.08);font-weight:600;font-size:13px;color:#e9ebf0;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pill:hover{background:rgba(255,255,255,.14)}
+.pill.primary{background:var(--accent);color:#fff}
+#playBtn{width:46px;height:46px;border-radius:50%;background:#fff;color:#0f1115;display:grid;place-items:center}
+#playBtn svg{fill:#0f1115;stroke:none;width:20px;height:20px}
+#time{font-size:13px;font-variant-numeric:tabular-nums;color:#c9ccd3;min-width:92px;text-align:center}
+#scrub{width:min(360px,36vw);accent-color:#fff;height:28px}
+#modeBtn{width:auto;padding:0 12px 0 10px;gap:6px;display:flex;font-size:13px;font-weight:600}
+.pop{position:absolute;z-index:8;background:#1c1f26;border:1px solid rgba(255,255,255,.1);border-radius:14px;box-shadow:var(--shadow);padding:10px;display:flex;flex-direction:column;gap:10px;color:#e9ebf0}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cbtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center}
+.cbtn i{width:24px;height:24px;border-radius:50%;background:var(--c);display:block;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.cbtn[aria-pressed=true] i{box-shadow:0 0 0 2px #1c1f26,0 0 0 4px var(--c)}
+.wbtn{width:44px;height:38px;border-radius:10px;display:grid;place-items:center}
+.wbtn i{display:block;width:26px;border-radius:9px;background:#e9ebf0}
+.wbtn[aria-pressed=true]{background:rgba(47,111,228,.25)}
+.lbl{font-size:12px;color:#9aa0ab;font-weight:600}
+#custom{width:38px;height:38px;border:0;padding:0;background:none;border-radius:50%}
+.chip{height:36px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.08);font-weight:600;font-size:14px;color:#e9ebf0}
+.chip[aria-pressed=true]{background:rgba(47,111,228,.3);color:#cfe0ff}
+#notes{position:absolute;right:calc(var(--sar) + 10px);top:calc(var(--sat) + 72px);bottom:calc(var(--sab) + 84px);width:300px;z-index:6;
+background:rgba(22,24,30,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+#notes header{display:flex;align-items:center;gap:8px;padding:12px 10px 10px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+#notes header b{flex:1;font-size:15px}
+#nlist{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;touch-action:pan-y;overscroll-behavior:contain}
+.note{display:flex;gap:10px;align-items:center;border-radius:12px;padding:8px;background:rgba(255,255,255,.04)}
+.note[aria-current=true]{background:rgba(47,111,228,.22)}
+.note canvas{position:static!important;width:112px;height:63px;border-radius:8px;background:#000;flex:none}
+.note .nt{flex:1;display:flex;flex-direction:column;gap:2px;text-align:left}
+.note .nt b{font-size:16px;font-variant-numeric:tabular-nums}
+.note .nt span{font-size:12px;color:#9aa0ab}
+.note .del{width:34px;height:34px;border-radius:9px;color:#9aa0ab;display:grid;place-items:center}
+.empty{color:#9aa0ab;font-size:14px;padding:10px 8px}
+#selbar{position:absolute;z-index:7;display:flex;gap:4px;background:#1c1f26;border-radius:12px;box-shadow:var(--shadow);padding:4px}
+#toast{position:fixed;left:50%;bottom:calc(var(--sab) + 90px);transform:translateX(-50%);background:#fff;color:#15181d;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:500;z-index:9;max-width:90vw;box-shadow:var(--shadow)}
+#hint{position:absolute;left:50%;transform:translateX(-50%);z-index:4;font-size:13px;color:#c9ccd3;background:rgba(15,17,21,.7);padding:6px 12px;border-radius:999px;pointer-events:none;transition:opacity .4s}
+@media (max-width:820px){#vtitle{display:none}#scrub{width:28vw}#notes{left:10px;right:10px;width:auto;top:auto;height:42vh}}
+@media (prefers-reduced-motion:reduce){#hint{transition:none}}
+</style>
+</head>
+<body>
+<div id="lib">
+  <header><div>
+    <div class="brand"><span class="logo" aria-hidden="true"></span>InkReel</div>
+    <h1>Calculus video notebook</h1>
+    <p>Lessons from <b>The Organic Chemistry Tutor</b> for MATH 1422, Chapters 2 to 5. Open one and write right on top of the video with your Apple Pencil.</p>
+    <form id="paste"><input id="pasteIn" inputmode="url" autocomplete="off" placeholder="Paste any YouTube link to write on it" aria-label="YouTube link"><button type="submit">Open</button></form>
+    <div class="how"><span><i>1</i>Pencil touches: the video pauses</span><span><i>2</i>Write on it</span><span><i>3</i>Keep note: saved at that moment</span></div>
+    <div class="dash">
+      <section class="card pomoCard" id="pomoLib" aria-label="Focus timer"></section>
+      <section class="card examCard" id="exam" aria-label="Exam countdown"></section>
+      <section class="card stats" aria-label="Your progress">
+        <div><b id="stToday">0</b><span>min focused today</span></div>
+        <div><b id="stStreak">0</b><span>day streak</span></div>
+        <div><b id="stNotes">0</b><span>notes kept</span></div>
+        <div><b id="stDone">0</b><span>videos finished</span></div>
+        <div class="week" id="week" aria-label="Focus minutes, last 7 days"></div>
+      </section>
+    </div>
+  </div></header>
+  <nav><div id="navLinks"></div></nav>
+  <main><div id="groups"></div>
+  <footer>Videos play from YouTube and belong to The Organic Chemistry Tutor. Your notes stay on this device.</footer></main>
+</div>
+
+<div id="player" hidden>
+  <div id="vbox"><div id="ytp"></div></div>
+  <canvas id="base"></canvas><canvas id="ink"></canvas><canvas id="live"></canvas>
+  <div id="hint" hidden></div>
+  <div id="bar" role="toolbar" aria-label="Tools">
+    <button class="b" id="backBtn" aria-label="All videos"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <span id="vtitle"></span>
+    <span class="sep"></span>
+    <button class="b tool" data-t="pen" aria-label="Pen (P)" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.4L16.5 4.3a2 2 0 012.8 0l.4.4a2 2 0 010 2.8L8.4 18.8z"/><path d="M14.5 6.3l3.2 3.2"/></svg></button>
+    <button class="b tool" data-t="hl" aria-label="Highlighter (H)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 15l-3 3h5l2-2"/><path d="M9 15l7.5-9.5a2 2 0 012.8-.3l.5.4a2 2 0 01.3 2.8L13 16z"/><path d="M4 21h16"/></svg></button>
+    <button class="b tool" data-t="eraser" aria-label="Eraser (E)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8.5 19.5L4 15a2 2 0 010-2.8L13.2 3a2 2 0 012.8 0l4 4a2 2 0 010 2.8l-9.7 9.7z"/><path d="M8 8.5l7.5 7.5M8.5 19.5H20"/></svg></button>
+    <button class="b tool" data-t="lasso" aria-label="Lasso (L)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7.5 16.5C4.5 15.4 3 13.5 3 11.5 3 7.4 7 4 12 4s9 3.4 9 7.5S17 19 12 19c-1 0-2-.1-2.9-.4" stroke-dasharray="2.6 2.6"/><path d="M7 15.5a2 2 0 102 3.2c.3 1 .1 2.2-.8 3.3"/></svg></button>
+    <button id="sw" aria-label="Colour and size" style="--c:#ff5a5f"><i id="swDot" style="width:16px;height:16px"></i></button>
+    <span class="sep"></span>
+    <button class="b" id="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
+    <button class="b" id="redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
+    <span class="sep"></span>
+    <button class="b" id="modeBtn" aria-label="Switch between writing and video controls" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 013 0V12"/><path d="M11 11.5V4a1.5 1.5 0 013 0v7.5"/><path d="M14 11.5V6a1.5 1.5 0 013 0v7.5c0 4-2.5 7-6.5 7-3 0-4.4-1.6-6-4.5L3.3 13a1.6 1.6 0 012.6-1.8L8 13.5"/></svg><span id="modeTxt">Video mode</span></button>
+    <button class="b" id="pomoBtn" aria-label="Focus timer" data-mode="focus" data-run="false"><svg class="mini" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="rgba(255,255,255,.18)"/><circle id="miniPrg" cx="12" cy="12" r="9" stroke="currentColor" stroke-dasharray="56.55" stroke-dashoffset="56.55" stroke-linecap="round"/></svg><span id="pomoTxt">25:00</span></button>
+    <button class="b" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+    <button class="b" id="notesBtn" aria-label="Kept notes" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 3.5h8l4 4V20a.5.5 0 01-.5.5h-11A.5.5 0 017 20z"/><path d="M15 3.5V8h4M10 12h6M10 16h4"/></svg></button>
+  </div>
+  <div id="ctl" role="group" aria-label="Video controls">
+    <button class="b" id="backTen" aria-label="Back 10 seconds"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8H8"/><path d="M10 1.5L7.5 4 10 6.5"/></svg></button>
+    <button id="playBtn" aria-label="Play"><svg viewBox="0 0 24 24" id="playIco"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+    <button class="b" id="fwdTen" aria-label="Forward 10 seconds"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-8-8h4"/><path d="M14 1.5L16.5 4 14 6.5"/></svg></button>
+    <span id="time">0:00 / 0:00</span>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Position in the video">
+    <button class="pill" id="speedBtn" aria-label="Playback speed">1×</button>
+    <span class="sep"></span>
+    <button class="pill primary" id="keepBtn"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M12 5v14M5 12h14"/></svg>Keep note</button>
+    <button class="pill" id="clearBtn">Clear</button>
+  </div>
+  <div class="pop" id="swPop" hidden>
+    <div class="lbl">Colour</div><div class="row" id="colors" style="max-width:300px"></div>
+    <div class="lbl">Thickness</div><div class="row" id="widths"></div>
+  </div>
+  <div class="pop" id="paperPop" hidden>
+    <div class="lbl">While you write</div>
+    <div class="row"><button class="chip" id="pauseOpt" aria-pressed="true">Pause the video when the Pencil touches</button></div>
+    <div class="row"><button class="chip" id="autoOpt" aria-pressed="false">Keep the note and clear when the video plays</button></div>
+    <div class="row"><button class="chip" id="fingerBtn" aria-pressed="false">Finger draws</button></div>
+  </div>
+  <div class="pop" id="vidPop" hidden></div>
+  <div class="pop" id="pomoPop" hidden></div>
+  <aside id="notes" hidden aria-label="Kept notes">
+    <header><b>Kept notes</b><button class="b" id="closeNotes" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div id="nlist"></div>
+  </aside>
+  <div id="selbar" hidden><button class="chip" id="selDel">Delete</button><button class="chip" id="selDup">Duplicate</button><button class="chip" id="selDone">Done</button></div>
+</div>
+<div id="toast" hidden></div>
+<script>
+{
+/* ---------- basics ---------- */
+const $ = s => document.querySelector(s);
+const DATA = {"videos": {"WmBzmHru78w": ["Calculus 1 Final Exam Review", "55:58"], "GiCojsAWRj0": ["Calculus 1 Review -  Basic Introduction", "26:44"], "29wLn0lFCWg": ["The Normal Line, Tangent Line, Secant Line, Average and Instantaneous Rate of Change", "7:53"], "5NyeGzbBJQM": ["How To Find The Equation of The Tangent Line With Derivatives", "11:02"], "YNstP0ESndU": ["Calculus 1 - Introduction to Limits", "20:20"], "7Q2HwTHcxA0": ["How To Evaluate Limits From a Graph", "11:32"], "fOrOeZA-vdY": ["Evaluating Limits By Factoring", "11:35"], "M2BgBG2Su94": ["Limits of Rational Functions - Fractions and Square Roots", "10:06"], "joewRl1CTL8": ["Continuity Basic Introduction, Point, Infinite, & Jump Discontinuity, Removable & Nonremovable", "13:31"], "WT7oxiiFYt8": ["3 Step Continuity Test, Discontinuity, Piecewise Functions & Limits | Calculus", "10:10"], "sjLFl7Z8W_I": ["Limits at Infinity & Horizontal Asymptotes", "19:24"], "NmLljBAg82o": ["How To Find The Limit At Infinity", "13:14"], "5-TKfOzwu9w": ["Finding The Tangent Line Equation With Derivatives - Calculus Problems", "12:19"], "-aTLjoDT1GQ": ["Definition of the Derivative", "23:31"], "IWpsnR2uRus": ["Limit Definition of Derivative Square Root, Fractions, 1/sqrt(x), Examples  - Calculus", "43:25"], "9Yz-RCdS2Tg": ["The Power Rule For Derivatives", "12:01"], "yg_497u6JnA": ["Derivatives of Exponential Functions", "12:03"], "17X5g9QArTc": ["Product Rule For Derivatives", "11:11"], "8jVDEcQ0wXk": ["Quotient Rule For Derivatives", "11:55"], "PEqCa0U77mc": ["Derivatives of Trigonometric Functions", "5:27"], "_niP0JaOgHY": ["Derivatives of Trigonometric Functions - Product Rule Quotient & Chain Rule - Calculus Tutorial", "35:01"], "HaHsqDjWMLU": ["Chain Rule For Finding Derivatives", "18:40"], "LGY-DjFsALc": ["Implicit Differentiation Explained - Product Rule, Quotient & Chain Rule - Calculus", "12:48"], "xbviQHhU1rA": ["Implicit Differentiation", "14:34"], "Dp9sgIvaKPk": ["Derivative of Logarithmic Functions", "12:13"], "9z1Dz60mWcQ": ["Introduction to Logarithmic Differentiation", "13:31"], "I9mVUo-bhM8": ["Introduction to Related Rates", "10:32"], "ps-r4nti5Go": ["Related Rates - Conical Tank, Ladder Angle & Shadow Problem, Circle & Sphere - Calculus", "1:50:32"], "PJRSu0Vf0r0": ["Hyperbolic Trig Functions - Basic Introduction", "10:12"], "Q6-QZxUDfE0": ["Derivatives of Hyperbolic Functions", "10:08"], "3wrXDw5ETh4": ["Finding Absolute Maximum and Minimum Values - Absolute Extrema", "17:17"], "VZuJ4bGj2D0": ["Absolute & Local Minimum and Maximum Values - Relative Extrema, Critical Numbers / Points Calculus", "1:10:05"], "G5wlKltW7pM": ["First Derivative Test", "12:37"], "OhqNbQi9QPk": ["Concavity, Inflection Points, and Second Derivative", "12:49"], "15awMHeP1Yc": ["Concavity, Inflection Points, Increasing Decreasing, First & Second Derivative - Calculus", "54:18"], "Gh48aOvWcxw": ["L'hopital's rule", "13:09"], "thEnl_gCjXA": ["L'hospital's Rule Indeterminate Forms, Limits at Infinity, Ln, Trig & Exponential Functions Calculus", "1:07:40"], "JTVNUdL7sWs": ["Curve Sketching - Graphing Functions Using Derivatives | Calculus", "22:02"], "WqRPFvZWF0k": ["Curve Sketching - First & Second Derivatives - Graphing Rational Functions & Asymptotes - Calculus", "41:29"], "lx8RcYcYVuU": ["Optimization Problems - Calculus", "1:04:56"], "xaCPDMEkbig": ["Antiderivatives", "33:50"], "YTKQswb60Pw": ["Riemann Sums - Left Endpoints and Right Endpoints", "20:10"], "Gc3QvUB0PkI": ["Definite Integral", "11:05"], "aeB5BWY0RlE": ["Fundamental Theorem of Calculus Part 1", "11:30"], "ns8N1UuXl4w": ["Fundamental Theorem of Calculus Part 2", "11:23"], "o75AqTInKDU": ["Indefinite Integral - Basic Integration Rules, Problems, Formulas, Trig Functions, Calculus", "29:00"], "sdYdnpYn-1o": ["How To Integrate Using U-Substitution", "21:35"], "tM4RWc9ryx0": ["U-substitution With Definite Integrals", "11:03"]}, "chapters": [["Whole course", [["", "Final exam review", ["WmBzmHru78w", "GiCojsAWRj0"]]]], ["Ch. 2 Limits", [["2.1", "Tangent and velocity problems", ["29wLn0lFCWg", "5NyeGzbBJQM"]], ["2.2", "The limit of a function", ["YNstP0ESndU", "7Q2HwTHcxA0"]], ["2.3", "Limit laws", ["fOrOeZA-vdY", "M2BgBG2Su94"]], ["2.5", "Continuity", ["joewRl1CTL8", "WT7oxiiFYt8"]], ["2.6", "Limits at infinity", ["sjLFl7Z8W_I", "NmLljBAg82o"]], ["2.7", "Derivatives and rates of change", ["5-TKfOzwu9w"]], ["2.8", "The derivative as a function", ["-aTLjoDT1GQ", "IWpsnR2uRus"]]]], ["Ch. 3 Derivatives", [["3.1", "Polynomials and exponentials", ["9Yz-RCdS2Tg", "yg_497u6JnA"]], ["3.2", "Product and quotient rules", ["17X5g9QArTc", "8jVDEcQ0wXk"]], ["3.3", "Trigonometric functions", ["PEqCa0U77mc", "_niP0JaOgHY"]], ["3.4", "The chain rule", ["HaHsqDjWMLU"]], ["3.5", "Implicit differentiation", ["LGY-DjFsALc", "xbviQHhU1rA"]], ["3.6", "Logarithms and logarithmic differentiation", ["Dp9sgIvaKPk", "9z1Dz60mWcQ"]], ["3.9", "Related rates", ["I9mVUo-bhM8", "ps-r4nti5Go"]], ["3.11", "Hyperbolic functions", ["PJRSu0Vf0r0", "Q6-QZxUDfE0"]]]], ["Ch. 4 Applications", [["4.1", "Maximum and minimum values", ["3wrXDw5ETh4", "VZuJ4bGj2D0"]], ["4.3", "Derivatives and the shape of a graph", ["G5wlKltW7pM", "OhqNbQi9QPk", "15awMHeP1Yc"]], ["4.4", "L'Hospital's rule", ["Gh48aOvWcxw", "thEnl_gCjXA"]], ["4.5", "Curve sketching", ["JTVNUdL7sWs", "WqRPFvZWF0k"]], ["4.7", "Optimization", ["lx8RcYcYVuU"]], ["4.9", "Antiderivatives", ["xaCPDMEkbig"]]]], ["Ch. 5 Integrals", [["5.2", "The definite integral", ["YTKQswb60Pw", "Gc3QvUB0PkI"]], ["5.3", "The fundamental theorem of calculus", ["aeB5BWY0RlE", "ns8N1UuXl4w"]], ["5.4", "Indefinite integrals", ["o75AqTInKDU"]], ["5.5", "The substitution rule", ["sdYdnpYn-1o", "tM4RWc9ryx0"]]]]]};
+const playerEl = $('#player'), base = $('#base'), live = $('#live');
+const bx = base.getContext('2d');
+const lx = live.getContext('2d', { desynchronized: true });
+const inkC = $('#ink'), ix = inkC.getContext('2d', { desynchronized: true });
+let prefixN = 0;
+const PEN_COLORS = ['#ff5a5f', '#ffd43b', '#ffffff', '#4dabf7', '#69db7c', '#ff922b', '#f783ac', '#b197fc', '#1b1d22', '#1f5fd6'];
+const HL_COLORS = ['#ffd400', '#ffa94d', '#7be08a', '#ff8fc8', '#7cc4ff', '#c3a6ff'];
+const PEN_W = [1.8, 2.8, 4.2, 6.5], HL_W = [14, 22, 32];
+const VW = 1000, VH = 562.5;   // the video box in page units (16:9)
+const uid = () => Math.random().toString(36).slice(2, 10);
+let W = 0, H = 0, DPR = 1;
+const view = { x: 0, y: 0, s: 1 };
+const S = { tool: 'pen', pen: { c: PEN_COLORS[0], w: PEN_W[1] }, hl: { c: HL_COLORS[0], w: HL_W[1] }, finger: false, penSeen: false, pause: true, auto: false };
+let doc = null, aiT = 0;
+const P = () => doc;
+function applySettings(o) { if (!o || typeof o !== 'object') return; for (const k of ['pen', 'hl', 'finger', 'pause', 'auto']) if (o[k] !== undefined) S[k] = typeof o[k] === 'object' ? { ...S[k], ...o[k] } : o[k]; }
+try { applySettings(JSON.parse(localStorage.getItem('vn:settings') || 'null')); } catch (_) {}
+function saveSettings() { try { localStorage.setItem('vn:settings', JSON.stringify({ pen: S.pen, hl: S.hl, finger: S.finger, pause: S.pause, auto: S.auto })); } catch (_) {} }
+function fireWake() {} function scheduleCheck() {} function armStuck() {} function buildCards() {} function saveImage() {}
+const fmt = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+
+/* ---------- geometry ---------- */
+function rad(st, p) { return st.t === 'hl' ? st.w / 2 : st.w / 2 * (0.62 + 0.55 * Math.pow(Math.min(1, Math.max(0, p)), 0.7)); }
+function densify(pts) {
+  const n = pts.length; if (n < 3) return pts;
+  const out = [];
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const d = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+    const k = Math.min(10, Math.max(1, Math.ceil(d / 1.2)));
+    for (let j = 0; j < k; j++) {
+      const t = j / k, t2 = t * t, t3 = t2 * t;
+      const f = (a, b, c, e) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - e) * t2 + (-a + 3 * b - 3 * c + e) * t3);
+      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1]), p1[2] + (p2[2] - p1[2]) * t]);
+    }
+  }
+  out.push(pts[n - 1]);
+  return out;
+}
+function quad(path, a, b, c, d) {   // keep every sub-path the same winding so nonzero fill unions them
+  const pts = [a, b, c, d];
+  let area = 0; for (let i = 0; i < 4; i++) { const p = pts[i], q = pts[(i + 1) % 4]; area += p[0] * q[1] - q[0] * p[1]; }
+  if (area < 0) pts.reverse();
+  path.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < 4; i++) path.lineTo(pts[i][0], pts[i][1]); path.closePath();
+}
+function outline(st, pts) {
+  const path = new Path2D(), d = densify(pts);
+  for (let i = 0; i < d.length; i++) {
+    const [x, y, p] = d[i], r = rad(st, p);
+    path.moveTo(x + r, y); path.arc(x, y, r, 0, Math.PI * 2);
+    if (i) {
+      const [x0, y0, p0] = d[i - 1], r0 = rad(st, p0), dx = x - x0, dy = y - y0, L = Math.hypot(dx, dy);
+      if (L > 0.01) { const nx = -dy / L, ny = dx / L; quad(path, [x0 + nx * r0, y0 + ny * r0], [x + nx * r, y + ny * r], [x - nx * r, y - ny * r], [x0 - nx * r0, y0 - ny * r0]); }
+    }
+  }
+  return path;
+}
+function finish(st) {
+  let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity, m = 0;
+  for (const [x, y, p] of st.pts) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); m = Math.max(m, rad(st, p)); }
+  st.bb = [a - m, b - m, c + m, d + m];
+  st.path = outline(st, st.pts); st.e = null;
+  return st;
+}
+function smooth(pts) {   // one light pass: each point moves a quarter of the way toward its neighbours' midpoint
+  const n = pts.length, out = [pts[0]];
+  for (let i = 1; i < n - 1; i++) { const a = pts[i - 1], b = pts[i], c = pts[i + 1]; out.push([(a[0] + 2 * b[0] + c[0]) / 4, (a[1] + 2 * b[1] + c[1]) / 4, b[2]]); }
+  out.push(pts[n - 1]); return out;
+}
+function segDist(px, py, ax, ay, bx2, by2) {
+  const dx = bx2 - ax, dy = by2 - ay, L = dx * dx + dy * dy;
+  let t = L ? ((px - ax) * dx + (py - ay) * dy) / L : 0; t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+}
+function inPoly(x, y, poly) {
+  let ins = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins;
+  }
+  return ins;
+}
+const toW = (cx, cy) => [cx / view.s + view.x, cy / view.s + view.y];
+
+
+/* ---------- rendering: a clear sheet over the video ---------- */
+let sel = null, raf = 0;
+function need() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+function setT(c) { c.setTransform(DPR * view.s, 0, 0, DPR * view.s, -view.x * view.s * DPR, -view.y * view.s * DPR); }
+function drawStroke(c, st) {
+  c.fillStyle = st.c;
+  if (st.t === 'hl') c.globalAlpha = 0.42;
+  c.fill(st.path);
+  c.globalAlpha = 1;
+}
+function render() {
+  bx.setTransform(1, 0, 0, 1, 0, 0); bx.clearRect(0, 0, base.width, base.height);
+  if (!doc) return;
+  setT(bx);
+  const off = (o, kind) => sel && sel[kind].has(o) && (sel.dx || sel.dy);
+  for (const pass of ['hl', 'pen']) for (const st of doc.strokes) {
+    if (st.t !== pass) continue;
+    if (off(st, 'strokes')) { bx.save(); bx.translate(sel.dx, sel.dy); drawStroke(bx, st); bx.restore(); }
+    else drawStroke(bx, st);
+  }
+  if (sel) {
+    const b = sel.bb; bx.setLineDash([6 / view.s, 5 / view.s]); bx.lineWidth = 1.5 / view.s; bx.strokeStyle = '#9cc0ff';
+    bx.strokeRect(b[0] + sel.dx - 6, b[1] + sel.dy - 6, b[2] - b[0] + 12, b[3] - b[1] + 12); bx.setLineDash([]);
+    placeSelbar();
+  }
+}
+
+/* ---------- live layer ---------- */
+let cur = null, pred = [], eras = null, lasso = null, moving = null, eraserAt = null;
+function clearLive() { lx.setTransform(1, 0, 0, 1, 0, 0); lx.clearRect(0, 0, live.width, live.height); }
+function clearInk() { prefixN = 0; ix.setTransform(1, 0, 0, 1, 0, 0); ix.clearRect(0, 0, inkC.width, inkC.height); }
+function drawLive() {
+  clearLive(); setT(lx);
+  if (cur) {
+    const n = cur.pts.length;
+    if (cur.t === 'pen' && n - prefixN > 36) {   // settle the older part of a long stroke once, draw only the tail per move
+      const k = n - 6; ix.setTransform(1, 0, 0, 1, 0, 0); ix.clearRect(0, 0, inkC.width, inkC.height); setT(ix);
+      ix.fillStyle = cur.c; ix.fill(outline(cur, cur.pts.slice(0, k + 1))); prefixN = k;
+    }
+    const tail = cur.t === 'pen' && prefixN ? cur.pts.slice(prefixN - 2) : cur.pts;
+    const pts = pred.length ? tail.concat(pred) : tail;
+    lx.fillStyle = cur.c;
+    if (cur.t === 'hl') { lx.globalAlpha = 0.38; }
+    lx.fill(outline(cur, pts)); lx.globalAlpha = 1;
+  }
+  if (lasso && lasso.length > 1) {
+    lx.setLineDash([5 / view.s, 5 / view.s]); lx.lineWidth = 1.5 / view.s; lx.strokeStyle = '#1f5fd6'; lx.fillStyle = 'rgba(31,95,214,.06)';
+    lx.beginPath(); lasso.forEach((q, i) => i ? lx.lineTo(q[0], q[1]) : lx.moveTo(q[0], q[1])); lx.closePath(); lx.fill(); lx.stroke(); lx.setLineDash([]);
+  }
+  if (eraserAt) { lx.lineWidth = 1.5 / view.s; lx.strokeStyle = 'rgba(40,40,50,.55)'; lx.beginPath(); lx.arc(eraserAt[0], eraserAt[1], eraseR(), 0, Math.PI * 2); lx.stroke(); }
+}
+const eraseR = () => 9 / view.s;
+
+
+/* ---------- layout: the video box sets the page units ---------- */
+function layout() {
+  DPR = Math.min(window.devicePixelRatio || 1, 3); W = innerWidth; H = innerHeight;
+  for (const c of [base, inkC, live]) { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); c.style.width = W + 'px'; c.style.height = H + 'px'; }
+  const top = $('#bar').getBoundingClientRect().bottom + 14, bottom = H - $('#ctl').getBoundingClientRect().top + 14;
+  const side = !$('#notes').hidden && W > 820 ? 320 : 0;
+  const aw = W - 32 - side, ah = H - top - bottom;
+  const w = Math.max(200, Math.min(aw, ah * 16 / 9)), h = w * 9 / 16;
+  const x = 16 + (aw - w) / 2, y = top + Math.max(0, (ah - h) / 2);
+  Object.assign($('#vbox').style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  view.s = w / VW; view.x = -x / view.s; view.y = -y / view.s;
+  $('#hint').style.top = (y + h + 8) + 'px';
+  render(); drawLive();
+}
+addEventListener('resize', () => { if (!playerEl.hidden) layout(); });
+
+/* ---------- undo ---------- */
+function act(a, drawn) { P().undo.push(a); P().redo.length = 0; changed(drawn); }
+function apply(a, back) {
+  const p = P();
+  if (a.k === 'add') { if (back) p.strokes = p.strokes.filter(s => !a.s.includes(s)); else p.strokes.push(...a.s); }
+  if (a.k === 'erase') { if (back) p.strokes.push(...a.s); else p.strokes = p.strokes.filter(s => !a.s.includes(s)); if (a.i) { if (back) p.images.push(...a.i); else p.images = p.images.filter(x => !a.i.includes(x)); } }
+  if (a.k === 'img') { if (back) p.images = p.images.filter(x => !a.i.includes(x)); else p.images.push(...a.i); }
+  if (a.k === 'move') { const dx = back ? -a.dx : a.dx, dy = back ? -a.dy : a.dy; shift(a.s, a.i, dx, dy); }
+  if (a.k === 'clear') { if (back) { p.strokes = a.s.slice(); p.images = a.i.slice(); } else { p.strokes = []; p.images = []; } }
+  if (a.k === 'card') { const add = back ? !a.add : a.add; if (add) p.cards.push(a.c); else p.cards = p.cards.filter(c => c !== a.c); buildCards(); }
+}
+function shift(strokes, images, dx, dy) {
+  for (const st of strokes) { for (const q of st.pts) { q[0] += dx; q[1] += dy; } finish(st); }
+  for (const im of images || []) { im.x += dx; im.y += dy; }
+}
+function undo() { const p = P(), a = p.undo.pop(); if (!a) return; apply(a, true); p.redo.push(a); dropSel(); changed(); }
+function redo() { const p = P(), a = p.redo.pop(); if (!a) return; apply(a, false); p.undo.push(a); dropSel(); changed(); }
+function changed(drawn) {
+  const p = P(); p.ver++; p.dirty = true;
+  $('#undo').disabled = !p.undo.length; $('#redo').disabled = !p.redo.length;
+  if (!drawn) need(); saveSoon();
+}
+
+
+/* ---------- input ---------- */
+let inkId = null, inkType = '', inkPos = null, lastInk = 0;
+const touches = new Map();
+let gest = null;
+function inkOK(e) {
+  if (e.pointerType === 'pen') return true;
+  if (e.pointerType === 'mouse') return e.button === 0;
+  return S.finger;
+}
+function pressure(e, prev) {
+  let p = e.pointerType === 'pen' ? Math.max(0.12, e.pressure || 0) : 0.5;
+  return prev == null ? p : prev * 0.55 + p * 0.45;
+}
+function addPt(e) {
+  const [x, y] = toW(e.clientX, e.clientY), pts = cur.pts, last = pts[pts.length - 1];
+  if (last && Math.hypot(x - last[0], y - last[1]) < 0.35 / view.s) return;
+  pts.push([x, y, pressure(e, last && last[2])]);
+}
+live.addEventListener('pointerdown', e => {
+  hidePops(); if (e.pointerType === 'mouse') fireWake('mouse');
+  if (e.pointerType === 'pen') { S.penSeen = true; if (gest || touches.size) { touches.clear(); gest = null; } }
+  if (inkId !== null) {
+    if (e.pointerType === 'touch' && inkType === 'touch') {   // second finger while finger-drawing: move the page instead
+      const first = { pointerId: inkId, clientX: inkPos[0], clientY: inkPos[1] };
+      cur = eras = lasso = moving = null; eraserAt = null; inkId = null; clearLive(); clearInk();
+      touchDown(first); touchDown(e);
+    }
+    return;
+  }
+  if (e.pointerType === 'touch' && !inkOK(e)) { touchDown(e); return; }
+  if (!inkOK(e)) return;
+  e.preventDefault();
+  try { live.setPointerCapture(e.pointerId); } catch (_) {}
+  inkId = e.pointerId; inkType = e.pointerType; inkPos = [e.clientX, e.clientY]; clearTimeout(aiT); onInkStart();
+  const tool = (e.buttons & 32) ? 'eraser' : S.tool;
+  const [x, y] = toW(e.clientX, e.clientY);
+  if (tool === 'pen' || tool === 'hl') {
+    const o = S[tool]; cur = { id: uid(), t: tool, c: o.c, w: o.w, pts: [] }; addPt(e); drawLive();
+  } else if (tool === 'eraser') { eras = { s: [], i: [] }; eraserAt = [x, y]; eraseAt(x, y); drawLive(); }
+  else if (tool === 'lasso') {
+    if (sel && x >= sel.bb[0] - 8 && x <= sel.bb[2] + 8 && y >= sel.bb[1] - 8 && y <= sel.bb[3] + 8) moving = { x, y };
+    else { dropSel(); lasso = [[x, y]]; }
+  }
+}, { passive: false });
+live.addEventListener('pointermove', e => {
+  if (e.pointerId !== inkId) { if (touches.has(e.pointerId)) touchMove(e); else if (e.pointerType !== 'touch' && S.tool === 'eraser') { eraserAt = null; } return; }
+  e.preventDefault(); inkPos = [e.clientX, e.clientY]; lastInk = Date.now();
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+  const list = evs && evs.length ? evs : [e];
+  if (cur) {
+    for (const ev of list) addPt(ev);
+    pred = [];
+    if (e.getPredictedEvents) { const last = cur.pts[cur.pts.length - 1]; for (const ev of e.getPredictedEvents().slice(0, 2)) { const [x, y] = toW(ev.clientX, ev.clientY); pred.push([x, y, last ? last[2] : 0.5]); } }
+    drawLive();
+  } else if (eras) { for (const ev of list) { const [x, y] = toW(ev.clientX, ev.clientY); eraseAt(x, y); eraserAt = [x, y]; } drawLive(); }
+  else if (lasso) { for (const ev of list) lasso.push(toW(ev.clientX, ev.clientY)); drawLive(); }
+  else if (moving) { const [x, y] = toW(e.clientX, e.clientY); sel.dx = x - moving.x; sel.dy = y - moving.y; need(); }
+}, { passive: false });
+function endInk(e) {
+  if (e.type === 'pointerup' && e.pointerType !== 'mouse') fireWake(e.pointerType);
+  if (e.pointerId !== inkId) { if (touches.has(e.pointerId)) touchUp(e); return; }
+  inkId = null; pred = [];
+  if (cur) {
+    if (cur.pts.length === 1) { const q = cur.pts[0]; cur.pts.push([q[0] + 0.3, q[1] + 0.3, q[2]]); }
+    if (e.type === 'pointerup' || cur.pts.length > 2) {
+      if (cur.pts.length > 4) cur.pts = smooth(cur.pts);
+      const st = finish(cur); P().strokes.push(st);
+      const f = P().fresh; P().fresh = f ? [Math.min(f[0], st.bb[0]), Math.min(f[1], st.bb[1]), Math.max(f[2], st.bb[2]), Math.max(f[3], st.bb[3])] : st.bb.slice();
+      act({ k: 'add', s: [st] }, st.t === 'pen');
+      if (st.t === 'pen') { setT(bx); drawStroke(bx, st); } else need();
+    }
+    cur = null; clearLive(); clearInk(); lastInk = Date.now(); scheduleCheck(); armStuck(); return;
+  }
+  if (eras) { if (eras.s.length || eras.i.length) act({ k: 'erase', s: eras.s, i: eras.i }); eras = null; eraserAt = null; clearLive(); scheduleCheck(); return; }
+  if (lasso) { makeSel(lasso); lasso = null; clearLive(); return; }
+  if (moving) {
+    if (sel.dx || sel.dy) { const s = [...sel.strokes], i = [...sel.images], dx = sel.dx, dy = sel.dy; sel.dx = sel.dy = 0; shift(s, i, dx, dy); sel.bb = [sel.bb[0] + dx, sel.bb[1] + dy, sel.bb[2] + dx, sel.bb[3] + dy]; act({ k: 'move', s, i, dx, dy }); }
+    moving = null; need();
+  }
+}
+live.addEventListener('pointerup', endInk);
+// Safari on iPad holds the next Pencil touch while it checks for double-tap, Scribble and text selection.
+// Cancelling the touch events (pointer events still arrive) turns those recognizers off for the canvas.
+for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) live.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+document.addEventListener('selectstart', e => { if (!(e.target.closest && e.target.closest('input,textarea,.bub'))) e.preventDefault(); });
+live.addEventListener('pointercancel', endInk);
+live.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && inkId === null && eraserAt) { eraserAt = null; clearLive(); } });
+
+function eraseAt(x, y) {
+  const p = P(), r = eraseR();
+  for (let k = p.strokes.length - 1; k >= 0; k--) {
+    const st = p.strokes[k], b = st.bb;
+    if (x < b[0] - r || x > b[2] + r || y < b[1] - r || y > b[3] + r) continue;
+    const pts = st.pts; let hit = false;
+    for (let i = 0; i < pts.length && !hit; i++) {
+      const a = pts[i], c = pts[Math.min(i + 1, pts.length - 1)];
+      if (segDist(x, y, a[0], a[1], c[0], c[1]) <= r + rad(st, a[2])) hit = true;
+    }
+    if (hit) { p.strokes.splice(k, 1); eras.s.push(st); need(); }
+  }
+}
+
+/* lasso selection */
+function makeSel(poly) {
+  if (poly.length < 3) return;
+  const p = P(), s = new Set(), im = new Set();
+  for (const st of p.strokes) { let n = 0; for (const q of st.pts) if (inPoly(q[0], q[1], poly)) n++; if (n / st.pts.length >= 0.5) s.add(st); }
+  for (const i of p.images) if (inPoly(i.x + i.w / 2, i.y + i.h / 2, poly)) im.add(i);
+  if (!s.size && !im.size) { need(); return; }
+  let bb = [Infinity, Infinity, -Infinity, -Infinity];
+  const grow = b => { bb = [Math.min(bb[0], b[0]), Math.min(bb[1], b[1]), Math.max(bb[2], b[2]), Math.max(bb[3], b[3])]; };
+  s.forEach(st => grow(st.bb)); im.forEach(i => grow([i.x, i.y, i.x + i.w, i.y + i.h]));
+  sel = { strokes: s, images: im, bb, dx: 0, dy: 0 }; need();
+}
+function dropSel() { sel = null; $('#selbar').hidden = true; need(); }
+function placeSelbar() {
+  const bar = $('#selbar'); bar.hidden = false;
+  const x = (sel.bb[0] + sel.dx - view.x) * view.s, y = (sel.bb[1] + sel.dy - view.y) * view.s;
+  bar.style.left = Math.max(8, Math.min(W - 260, x)) + 'px';
+  bar.style.top = Math.max(70, y - 56) + 'px';
+}
+$('#selDel').onclick = () => { if (!sel) return; const s = [...sel.strokes], i = [...sel.images]; apply({ k: 'erase', s, i }, false); act({ k: 'erase', s, i }); dropSel(); };
+$('#selDup').onclick = () => {
+  if (!sel) return;
+  const s = [...sel.strokes].map(st => finish({ id: uid(), t: st.t, c: st.c, w: st.w, pts: st.pts.map(q => [q[0] + 24, q[1] + 24, q[2]]) }));
+  const i = [...sel.images].map(m => ({ ...m, id: uid(), x: m.x + 24, y: m.y + 24 })); i.forEach(saveImage);
+  P().strokes.push(...s); P().images.push(...i); act({ k: 'add', s }); if (i.length) P().undo.push({ k: 'img', i });
+  makeSelFrom(s, i);
+};
+function makeSelFrom(s, i) {
+  let bb = [Infinity, Infinity, -Infinity, -Infinity];
+  const grow = b => { bb = [Math.min(bb[0], b[0]), Math.min(bb[1], b[1]), Math.max(bb[2], b[2]), Math.max(bb[3], b[3])]; };
+  s.forEach(st => grow(st.bb)); i.forEach(m => grow([m.x, m.y, m.x + m.w, m.y + m.h]));
+  sel = { strokes: new Set(s), images: new Set(i), bb, dx: 0, dy: 0 }; need();
+}
+$('#selDone').onclick = dropSel;
+
+/* touch: pan, pinch, two-finger tap = undo, three = redo */
+function touchDown(e) {
+  try { live.setPointerCapture(e.pointerId); } catch (_) {}
+  touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (!gest) gest = { t0: performance.now(), max: 0, moved: 0 };
+  gest.max = Math.max(gest.max, touches.size);
+  startPinch();
+}
+function startPinch() {
+  const pts = [...touches.values()];
+  const mx = pts.reduce((a, q) => a + q.x, 0) / pts.length, my = pts.reduce((a, q) => a + q.y, 0) / pts.length;
+  const d = pts.length > 1 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0;
+  Object.assign(gest, { mx, my, d, s0: view.s, w: toW(mx, my) });
+}
+function touchMove(e) {
+  const q = touches.get(e.pointerId); if (!q || !gest) return;
+  gest.moved += Math.hypot(e.clientX - q.x, e.clientY - q.y);
+  q.x = e.clientX; q.y = e.clientY;
+  const pts = [...touches.values()];
+  const mx = pts.reduce((a, r) => a + r.x, 0) / pts.length, my = pts.reduce((a, r) => a + r.y, 0) / pts.length;
+  if (gest.moved < 6 && gest.max < 2) return;
+  let s = view.s;
+  if (pts.length > 1 && gest.d > 10) { const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y); s = Math.max(0.35, Math.min(4, gest.s0 * d / gest.d)); }
+  // the sheet stays pinned to the video
+}
+function touchUp(e) {
+  touches.delete(e.pointerId);
+  if (!gest) return;
+  if (touches.size) { startPinch(); return; }
+  const quick = performance.now() - gest.t0 < 320 && gest.moved < 14;
+  if (quick && gest.max === 1) onTap();
+  if (quick && gest.max === 2) { undo(); toast('Undo'); }
+  if (quick && gest.max === 3) { redo(); toast('Redo'); }
+  gest = null; saveView();
+}
+live.addEventListener('wheel', e => { e.preventDefault(); }, { passive: false });
+(e => {
+  e.preventDefault();
+  if (e.ctrlKey || e.metaKey) {
+    const w = toW(e.clientX, e.clientY), s = Math.max(0.35, Math.min(4, view.s * Math.exp(-e.deltaY * 0.01)));
+    view.s = s; view.x = w[0] - e.clientX / s; view.y = w[1] - e.clientY / s;
+  } else { view.x += e.deltaX / view.s; view.y += e.deltaY / view.s; }
+  need(); saveViewSoon();
+}, { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault());
+
+
+/* ---------- toolbar ---------- */
+function setTool(t) {
+  S.tool = t; if (t !== 'lasso') dropSel();
+  document.querySelectorAll('.tool').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  live.style.cursor = t === 'eraser' ? 'cell' : 'crosshair';
+  swatch();
+}
+document.querySelectorAll('.tool').forEach(b => b.onclick = () => setTool(b.dataset.t));
+function swatch() {
+  const o = S.tool === 'hl' ? S.hl : S.pen, sz = S.tool === 'hl' ? 18 : 10 + o.w * 1.6;
+  $('#sw').style.setProperty('--c', o.c); $('#swDot').style.width = $('#swDot').style.height = Math.min(22, sz) + 'px';
+}
+function buildSw() {
+  const hl = S.tool === 'hl', o = hl ? S.hl : S.pen;
+  $('#colors').innerHTML = (hl ? HL_COLORS : PEN_COLORS).map(c => `<button class="cbtn" data-c="${c}" aria-label="Colour ${c}" aria-pressed="${c === o.c}" style="--c:${c}"><i></i></button>`).join('');
+  $('#widths').innerHTML = (hl ? HL_W : PEN_W).map(w => `<button class="wbtn" data-w="${w}" aria-label="Thickness ${w}" aria-pressed="${w === o.w}"><i style="height:${Math.max(2, Math.min(14, hl ? w / 2.2 : w * 1.3))}px;${hl ? 'background:' + o.c + ';opacity:.6' : ''}"></i></button>`).join('');
+  const cu = document.createElement('input'); cu.type = 'color'; cu.id = 'custom'; cu.value = o.c; cu.setAttribute('aria-label', 'Any colour');
+  cu.oninput = () => { o.c = cu.value; swatch(); saveSettings(); }; $('#colors').append(cu);
+  $('#colors').querySelectorAll('button').forEach(b => b.onclick = () => { o.c = b.dataset.c; buildSw(); swatch(); saveSettings(); });
+  $('#widths').querySelectorAll('button').forEach(b => b.onclick = () => { o.w = +b.dataset.w; buildSw(); swatch(); saveSettings(); });
+}
+function openPop(pop, anchor) {
+  const was = !pop.hidden; hidePops(); if (was) return;
+  pop.hidden = false; const r = anchor.getBoundingClientRect();
+  pop.style.top = (r.bottom + 8) + 'px'; pop.style.left = Math.max(8, Math.min(W - pop.offsetWidth - 8, r.left + r.width / 2 - pop.offsetWidth / 2)) + 'px';
+}
+function hidePops() { $('#swPop').hidden = true; $('#paperPop').hidden = true; $('#pomoPop').hidden = true; }
+$('#sw').onclick = () => { if (S.tool === 'eraser' || S.tool === 'lasso') setTool('pen'); buildSw(); openPop($('#swPop'), $('#sw')); };
+$('#setBtn').onclick = () => { optUI(); openPop($('#paperPop'), $('#setBtn')); };
+function optUI() { $('#pauseOpt').setAttribute('aria-pressed', S.pause); $('#autoOpt').setAttribute('aria-pressed', S.auto); $('#fingerBtn').setAttribute('aria-pressed', S.finger); }
+$('#pauseOpt').onclick = () => { S.pause = !S.pause; saveSettings(); optUI(); };
+$('#autoOpt').onclick = () => { S.auto = !S.auto; saveSettings(); optUI(); };
+$('#fingerBtn').onclick = () => { S.finger = !S.finger; saveSettings(); optUI(); };
+$('#undo').onclick = undo; $('#redo').onclick = redo;
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (e.metaKey || e.ctrlKey) return;
+  if (k === 'p') setTool('pen'); if (k === 'h') setTool('hl'); if (k === 'e') setTool('eraser'); if (k === 'l') setTool('lasso');
+  if ((k === 'backspace' || k === 'delete') && sel) $('#selDel').onclick();
+});
+let tt = 0;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => el.hidden = true, 1800); }
+
+
+/* ---------- the YouTube player ---------- */
+let yt = null, ytReady = null, playing = false, ticker = 0, speedI = 0;
+const SPEEDS = [1, 1.25, 1.5, 1.75, 2, 0.75];
+function loadAPI() {
+  if (ytReady) return ytReady;
+  ytReady = new Promise(res => { window.onYouTubeIframeAPIReady = res; });
+  const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.append(sc);
+  return ytReady;
+}
+async function cue(id) {
+  await loadAPI();
+  if (yt) { yt.cueVideoById(id); return; }
+  yt = new YT.Player('ytp', { videoId: id, width: '100%', height: '100%',
+    playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 1, fs: 0, iv_load_policy: 3, disablekb: 1 },
+    events: { onStateChange: e => { playing = e.data === 1; playIcon(); if (playing) onPlay(); }, onReady: () => { yt.setPlaybackRate(SPEEDS[speedI]); } } });
+}
+const now = () => (yt && yt.getCurrentTime ? yt.getCurrentTime() : 0);
+const dur = () => (yt && yt.getDuration ? yt.getDuration() : 0);
+function playIcon() {
+  $('#playIco').innerHTML = playing ? '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>' : '<path d="M7 4.5v15l12.5-7.5z"/>';
+  $('#playBtn').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+}
+function togglePlay() { if (!yt || !yt.playVideo) return; playing ? yt.pauseVideo() : yt.playVideo(); }
+function seekBy(d) { if (yt && yt.seekTo) yt.seekTo(Math.max(0, Math.min(dur(), now() + d)), true); }
+$('#playBtn').onclick = togglePlay;
+$('#backTen').onclick = () => seekBy(-10);
+$('#fwdTen').onclick = () => seekBy(10);
+$('#speedBtn').onclick = () => { speedI = (speedI + 1) % SPEEDS.length; $('#speedBtn').textContent = SPEEDS[speedI] + '×'; if (yt && yt.setPlaybackRate) yt.setPlaybackRate(SPEEDS[speedI]); };
+let scrubbing = false;
+$('#scrub').addEventListener('input', () => { scrubbing = true; $('#time').textContent = fmt($('#scrub').value / 1000 * dur()) + ' / ' + fmt(dur()); });
+$('#scrub').addEventListener('change', () => { if (yt && yt.seekTo) yt.seekTo($('#scrub').value / 1000 * dur(), true); scrubbing = false; });
+function tick() { learnTitle(); trackProgress(); if (!scrubbing && yt && yt.getCurrentTime) { const d = dur(); $('#time').textContent = fmt(now()) + ' / ' + fmt(d); if (d) $('#scrub').value = Math.round(now() / d * 1000); } }
+addEventListener('keydown', e => { if (!playerEl.hidden && e.key === ' ' && e.target.tagName !== 'INPUT') { e.preventDefault(); togglePlay(); } });
+
+/* writing and the video: the Pencil pauses it, a finger tap plays/pauses, Video mode hands taps to YouTube */
+function onInkStart() {
+  if (doc && doc.sheetT == null) doc.sheetT = now();
+  if (S.pause && playing && yt) { yt.pauseVideo(); hint('Paused while you write. Tap with a finger to play.'); }
+}
+function onTap() { togglePlay(); }
+function onPlay() { if (S.auto && doc && doc.strokes.length) keepNote(true); }
+let videoMode = false;
+$('#modeBtn').onclick = () => {
+  videoMode = !videoMode; playerEl.classList.toggle('videomode', videoMode);
+  $('#modeBtn').setAttribute('aria-pressed', videoMode); $('#modeTxt').textContent = videoMode ? 'Write mode' : 'Video mode';
+  hint(videoMode ? 'Taps go to the YouTube player. Tap Write mode to write again.' : 'Writing on the video.');
+};
+let hintT = 0;
+function hint(t) { const h = $('#hint'); h.textContent = t; h.hidden = false; h.style.opacity = 1; clearTimeout(hintT); hintT = setTimeout(() => { h.style.opacity = 0; setTimeout(() => h.hidden = true, 400); }, 2400); }
+
+/* ---------- kept notes: writing pinned to a moment ---------- */
+const enc = st => st.e || (st.e = { i: st.id, t: st.t, c: st.c, w: st.w, d: st.pts.map(q => Math.round(q[0] * 4) + ',' + Math.round(q[1] * 4) + ',' + Math.round(q[2] * 100)).join(' ') });
+const dec = o => finish({ id: o.i, t: o.t, c: o.c, w: o.w, pts: o.d.split(' ').map(s => { const [x, y, p] = s.split(','); return [x / 4, y / 4, p / 100]; }) });
+function keepNote(silent) {
+  if (!doc || !doc.strokes.length) { if (!silent) toast('Write something first.'); return; }
+  const t = doc.sheetT != null ? doc.sheetT : now();
+  const data = doc.strokes.map(enc);
+  if (doc.editing) { const n = doc.notes.find(x => x.id === doc.editing); if (n) { n.strokes = data; n.at = Date.now(); } }
+  else doc.notes.push({ id: uid(), t, strokes: data, at: Date.now() });
+  doc.notes.sort((a, b) => a.t - b.t);
+  clearSheet(); persist(); renderNotes();
+  if (!silent) toast('Kept at ' + fmt(t) + '.'); else hint('Note kept at ' + fmt(t) + '.');
+}
+function clearSheet() { doc.strokes = []; doc.undo = []; doc.redo = []; doc.sheetT = null; doc.editing = null; sel = null; $('#selbar').hidden = true; $('#undo').disabled = $('#redo').disabled = true; need(); }
+function openNote(n) {
+  if (doc.strokes.length && doc.editing !== n.id) keepNote(true);
+  doc.strokes = n.strokes.map(dec); doc.undo = []; doc.redo = []; doc.sheetT = n.t; doc.editing = n.id;
+  if (yt && yt.seekTo) { yt.seekTo(n.t, true); yt.pauseVideo(); }
+  need(); renderNotes(); hint('Note at ' + fmt(n.t) + '. Edit it, then Keep note to save changes.');
+}
+$('#keepBtn').onclick = () => keepNote(false);
+let clearArm = 0;
+$('#clearBtn').onclick = () => {
+  if (!doc.strokes.length) return;
+  if (Date.now() - clearArm > 2500) { clearArm = Date.now(); $('#clearBtn').textContent = 'Tap again'; setTimeout(() => $('#clearBtn').textContent = 'Clear', 2500); return; }
+  const a = { k: 'clear', s: doc.strokes.slice(), i: [] }; apply(a, false); act(a); $('#clearBtn').textContent = 'Clear';
+};
+function preview(n) {
+  const c = document.createElement('canvas'), k = 2; c.width = 112 * k; c.height = 63 * k;
+  const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+  g.setTransform(c.width / VW, 0, 0, c.width / VW, 0, 0);
+  for (const o of n.strokes) { const st = dec(o); g.fillStyle = st.c; g.globalAlpha = st.t === 'hl' ? 0.42 : 1; g.fill(st.path); }
+  return c;
+}
+function renderNotes() {
+  const box = $('#nlist'); box.textContent = '';
+  if (!doc.notes.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'No kept notes yet. Write on the video, then tap Keep note: it is saved at that moment of the video.'; box.append(e); }
+  for (const n of doc.notes) {
+    const row = document.createElement('div'); row.className = 'note'; row.setAttribute('aria-current', doc.editing === n.id);
+    const open = document.createElement('button'); open.style.cssText = 'display:flex;gap:10px;align-items:center;flex:1;min-width:0';
+    const tx = document.createElement('span'); tx.className = 'nt';
+    const b = document.createElement('b'); b.textContent = fmt(n.t);
+    const sp = document.createElement('span'); sp.textContent = n.strokes.length + ' stroke' + (n.strokes.length === 1 ? '' : 's');
+    tx.append(b, sp); open.append(preview(n), tx); open.onclick = () => openNote(n);
+    const del = document.createElement('button'); del.className = 'del'; del.setAttribute('aria-label', 'Delete note at ' + fmt(n.t));
+    del.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>';
+    let arm = 0;
+    del.onclick = () => { if (Date.now() - arm > 2500) { arm = Date.now(); del.style.color = '#ff6b6b'; setTimeout(() => del.style.color = '', 2500); return; } doc.notes = doc.notes.filter(x => x !== n); if (doc.editing === n.id) doc.editing = null; persist(); renderNotes(); };
+    row.append(open, del); box.append(row);
+  }
+  $('#notesBtn').setAttribute('aria-label', 'Kept notes (' + doc.notes.length + ')');
+}
+$('#notesBtn').onclick = () => { const n = $('#notes'); n.hidden = !n.hidden; $('#notesBtn').setAttribute('aria-pressed', !n.hidden); layout(); };
+$('#closeNotes').onclick = () => { $('#notes').hidden = true; $('#notesBtn').setAttribute('aria-pressed', false); layout(); };
+
+/* ---------- saving (this device) ---------- */
+let saveT = 0;
+const busy = () => inkId !== null || touches.size > 0 || Date.now() - lastInk < 1500;
+function saveSoon() { clearTimeout(saveT); saveT = setTimeout(trySave, 2000); }
+function trySave() { if (busy()) { saveT = setTimeout(trySave, 1200); return; } persist(); }
+function persist() {
+  if (!doc) return;
+  try { localStorage.setItem('vn:' + doc.id, JSON.stringify({ sheet: doc.strokes.map(enc), sheetT: doc.sheetT, editing: doc.editing, notes: doc.notes, updated: Date.now() })); } catch (_) { toast('Could not save: this device is out of space for notes.'); }
+  doc.dirty = false;
+}
+addEventListener('pagehide', persist);
+document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+let vT = 0;
+function saveView() {} function saveViewSoon() {}
+
+/* ---------- open / close a video ---------- */
+function openVideo(id) {
+  if (!info(id)) { custom.unshift({ id, title: '', len: '', added: Date.now() }); saveCustom(); }
+  if (doc && doc.id === id) return;
+  if (doc) persist();
+  let st = null; try { st = JSON.parse(localStorage.getItem('vn:' + id) || 'null'); } catch (_) {}
+  doc = { id, strokes: (st && st.sheet || []).map(dec), images: [], undo: [], redo: [], ver: 0, dirty: false, fresh: null, notes: st && st.notes || [], sheetT: st ? st.sheetT : null, editing: st ? st.editing : null };
+  $('#lib').hidden = true; playerEl.hidden = false;
+  $('#vtitle').textContent = info(id)[0];
+  $('#undo').disabled = $('#redo').disabled = true; sel = null; $('#selbar').hidden = true; hidePops();
+  layout(); setTool(S.tool); swatch(); renderNotes(); cue(id);
+  clearInterval(ticker); ticker = setInterval(tick, 250);
+  if (!localStorage.getItem('vn:seenHelp')) { hint('Write on the video with your Pencil. A finger tap plays or pauses.'); try { localStorage.setItem('vn:seenHelp', '1'); } catch (_) {} }
+}
+function closeVideo() {
+  if (playerEl.hidden) return;
+  persist(); store('vn:prog', prog); if (yt && yt.pauseVideo) yt.pauseVideo(); clearInterval(ticker);
+  doc = null; playerEl.hidden = true; $('#lib').hidden = false; renderLib();
+}
+$('#backBtn').onclick = () => { location.hash = ''; };
+
+
+/* ---------- study: focus timer, streak, exam countdown, video progress ---------- */
+const today = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (_) { return d; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+let focusLog = load('vn:focus', {});   // { 'YYYY-MM-DD': minutes }
+let prog = load('vn:prog', {});        // { videoId: { max, dur } }
+const POMO = Object.assign({ focus: 25, brk: 5, long: 15, mode: 'focus', run: false, endsAt: 0, left: 25 * 60, done: 0, pauseVideo: true }, load('vn:pomo', {}));
+const savePomo = () => store('vn:pomo', POMO);
+const total = () => (POMO.mode === 'focus' ? POMO.focus : POMO.mode === 'long' ? POMO.long : POMO.brk) * 60;
+const leftNow = () => POMO.run ? Math.max(0, Math.round((POMO.endsAt - Date.now()) / 1000)) : POMO.left;
+let lastCredit = 0;
+function credit(sec) {   // focus seconds -> today's minutes
+  const k = today(); focusLog[k] = Math.round(((focusLog[k] || 0) + sec / 60) * 10) / 10; store('vn:focus', focusLog);
+}
+function chime(up) {
+  try {
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    const a = chime.ctx || (chime.ctx = new A()), t0 = a.currentTime;
+    (up ? [523.25, 659.25, 783.99] : [783.99, 659.25, 523.25]).forEach((f, i) => {
+      const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + i * 0.16); g.gain.exponentialRampToValueAtTime(0.25, t0 + i * 0.16 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.16 + 0.5);
+      o.connect(g).connect(a.destination); o.start(t0 + i * 0.16); o.stop(t0 + i * 0.16 + 0.55);
+    });
+  } catch (_) {}
+}
+function startPomo() { if (POMO.run) return; POMO.run = true; POMO.endsAt = Date.now() + POMO.left * 1000; lastCredit = Date.now(); savePomo(); chime.ctx || chime(true); paintPomo(); }
+function pausePomo() { if (!POMO.run) return; flushCredit(); POMO.left = leftNow(); POMO.run = false; savePomo(); paintPomo(); }
+function resetPomo() { flushCredit(); POMO.run = false; POMO.left = total(); savePomo(); paintPomo(); }
+function setMode(m, autostart) { flushCredit(); POMO.mode = m; POMO.run = false; POMO.left = total(); if (autostart) startPomo(); savePomo(); paintPomo(); }
+function flushCredit() { if (POMO.run && POMO.mode === 'focus' && lastCredit) { const n = Date.now(), end = Math.min(n, POMO.endsAt); if (end > lastCredit) credit((end - lastCredit) / 1000); lastCredit = n; } }
+function pomoTick() {
+  if (!POMO.run) return;
+  if (POMO.mode === 'focus' && Date.now() - lastCredit > 15000) flushCredit();
+  if (leftNow() > 0) { paintPomo(); return; }
+  flushCredit();
+  if (POMO.mode === 'focus') {
+    POMO.done++; chime(false);
+    const long = POMO.done % 4 === 0;
+    toast(long ? 'Four rounds done. Take a ' + POMO.long + '-minute break, you earned it.' : 'Focus round done. ' + POMO.brk + '-minute break.');
+    if (POMO.pauseVideo && yt && yt.pauseVideo && playing) yt.pauseVideo();
+    setMode(long ? 'long' : 'break', true);
+  } else { chime(true); toast('Break over. Back to it.'); setMode('focus', false); }
+  paintStats();
+}
+setInterval(pomoTick, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pomoTick(); });
+function pomoView(el) {
+  const R = 50, C = 2 * Math.PI * R;
+  el.innerHTML = `<div class="pomo"><div class="ring"><svg viewBox="0 0 118 118"><circle class="trk" cx="59" cy="59" r="${R}"/><circle class="prg" cx="59" cy="59" r="${R}" stroke-dasharray="${C.toFixed(1)}"/></svg><div class="tm"><b></b><span></span></div></div>
+  <div class="pctl"><div class="row"><button class="pbtn go"></button><button class="pbtn ghost rs" aria-label="Reset">Reset</button></div>
+  <div class="row"><button class="len" data-f="25">25 / 5</button><button class="len" data-f="50">50 / 10</button><button class="len skip">${'Skip'}</button></div>
+  <div class="dots" aria-label="Rounds this cycle"><i></i><i></i><i></i><i></i></div></div></div>`;
+  el.querySelector('.go').onclick = () => POMO.run ? pausePomo() : startPomo();
+  el.querySelector('.rs').onclick = resetPomo;
+  el.querySelector('.skip').onclick = () => { if (POMO.mode === 'focus') { POMO.left = 0; POMO.run = true; POMO.endsAt = Date.now(); pomoTick(); } else setMode('focus', false); };
+  el.querySelectorAll('.len[data-f]').forEach(b => b.onclick = () => { const f = +b.dataset.f; POMO.focus = f; POMO.brk = f === 50 ? 10 : 5; POMO.long = f === 50 ? 20 : 15; if (!POMO.run) POMO.left = total(); savePomo(); paintPomo(); });
+  el._C = C;
+}
+function paintPomo() {
+  const left = leftNow(), frac = 1 - left / total(), lbl = POMO.mode === 'focus' ? 'Focus' : POMO.mode === 'long' ? 'Long break' : 'Break';
+  const mmss = fmt(left);
+  for (const el of [$('#pomoLib'), $('#pomoPop')]) {
+    if (!el || !el._C) continue;
+    el.querySelector('.ring').classList.toggle('brk', POMO.mode !== 'focus');
+    el.querySelector('.prg').style.strokeDashoffset = (el._C * (1 - frac)).toFixed(1);
+    el.querySelector('.tm b').textContent = mmss; el.querySelector('.tm span').textContent = lbl;
+    el.querySelector('.go').textContent = POMO.run ? 'Pause' : POMO.left === total() ? 'Start ' + (POMO.mode === 'focus' ? 'focus' : 'break') : 'Resume';
+    el.querySelectorAll('.len[data-f]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === POMO.focus));
+    el.querySelectorAll('.dots i').forEach((d, i) => d.classList.toggle('on', i < POMO.done % 4));
+  }
+  $('#pomoTxt').textContent = mmss; $('#pomoBtn').dataset.mode = POMO.mode === 'focus' ? 'focus' : 'break'; $('#pomoBtn').dataset.run = POMO.run;
+  $('#miniPrg').style.strokeDashoffset = (56.55 * (1 - frac)).toFixed(2);
+  document.title = POMO.run ? mmss + ' · ' + lbl + ' · InkReel' : 'InkReel · Calculus video notebook';
+}
+pomoView($('#pomoLib')); pomoView($('#pomoPop'));
+$('#pomoBtn').onclick = () => { paintPomo(); openPop($('#pomoPop'), $('#pomoBtn')); };
+paintPomo();
+
+/* exam countdown (edit to any exam) */
+let EXAM = load('vn:exam', { name: 'Calculus final', at: '2026-12-20T09:00' });
+function paintExam(edit) {
+  const el = $('#exam');
+  if (edit) {
+    el.innerHTML = '<div class="k">Counting down to</div><form><input name="n" maxlength="60" aria-label="Exam name"><input name="d" type="datetime-local" aria-label="Date and time"><div class="row"><button class="pbtn" type="submit">Save</button><button class="pbtn ghost" type="button">Cancel</button></div></form>';
+    const f = el.querySelector('form'); f.n.value = EXAM.name; f.d.value = EXAM.at;
+    f.onsubmit = e => { e.preventDefault(); EXAM = { name: f.n.value.trim() || 'Exam', at: f.d.value || EXAM.at }; store('vn:exam', EXAM); paintExam(); };
+    f.querySelector('.ghost').onclick = () => paintExam();
+    return;
+  }
+  const ms = new Date(EXAM.at) - Date.now();
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+  el.textContent = '';
+  const k = document.createElement('div'); k.className = 'k'; k.textContent = EXAM.name;
+  const big = document.createElement('div'); big.className = 'big'; big.textContent = ms <= 0 ? 'Today. You got this.' : (d ? d + 'd ' : '') + h + 'h ' + (d ? '' : m + 'm');
+  const sub = document.createElement('div'); sub.className = 'sub';
+  const when = new Date(EXAM.at);
+  sub.textContent = isNaN(when) ? '' : when.toLocaleString([], { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const ed = document.createElement('button'); ed.className = 'lnk'; ed.textContent = 'Change exam'; ed.onclick = () => paintExam(true);
+  el.append(k, big, sub, ed);
+}
+setInterval(() => { if (!$('#exam form')) paintExam(); }, 30000);
+
+/* progress: today, streak, notes, finished videos, last 7 days */
+function paintStats() {
+  const t = today(); $('#stToday').textContent = Math.round(focusLog[t] || 0);
+  let streak = 0; const d = new Date(); if (!(focusLog[today(d)] > 0)) d.setDate(d.getDate() - 1);
+  while (focusLog[today(d)] > 0) { streak++; d.setDate(d.getDate() - 1); }
+  $('#stStreak').textContent = streak;
+  let notes = 0; for (const k of Object.keys(localStorage)) if (/^vn:[A-Za-z0-9_-]{11}$/.test(k)) { const v = load(k, {}); notes += (v.notes || []).length; }
+  $('#stNotes').textContent = notes;
+  $('#stDone').textContent = Object.values(prog).filter(p => p.dur && p.max / p.dur >= 0.9).length;
+  const days = [...Array(7)].map((_, i) => { const x = new Date(); x.setDate(x.getDate() - 6 + i); return x; });
+  const vals = days.map(x => focusLog[today(x)] || 0), top = Math.max(25, ...vals);
+  $('#week').innerHTML = days.map((x, i) => `<div class="d${i === 6 ? ' today' : ''}"><div class="bar" style="height:${Math.max(4, vals[i] / top * 44)}px" title="${Math.round(vals[i])} min"></div><span>${x.toLocaleDateString([], { weekday: 'narrow' })}</span></div>`).join('');
+}
+function trackProgress() {
+  if (!doc || !playing || !yt || !yt.getCurrentTime) return;
+  const t = now(), d = dur(); if (!d) return;
+  const p = prog[doc.id] || { max: 0, dur: d };
+  if (t > p.max) { p.max = t; p.dur = d; prog[doc.id] = p; if (Math.round(t) % 5 === 0) store('vn:prog', prog); }
+}
+
+/* ---------- library ---------- */
+/* any YouTube video: pasted links are kept in "My videos" on this device */
+let custom = []; try { custom = JSON.parse(localStorage.getItem('vn:custom') || '[]'); } catch (_) {}
+const saveCustom = () => { try { localStorage.setItem('vn:custom', JSON.stringify(custom)); } catch (_) {} };
+const info = id => DATA.videos[id] || (custom.find(c => c.id === id) ? [custom.find(c => c.id === id).title || 'YouTube video', custom.find(c => c.id === id).len || ''] : null);
+function ytId(text) {
+  const t = String(text || '').trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(t)) return t;
+  try {
+    const u = new URL(t.startsWith('http') ? t : 'https://' + t), h = u.hostname.replace(/^(www|m|music)\./, '');
+    if (h === 'youtu.be') return (u.pathname.slice(1).match(/^[A-Za-z0-9_-]{11}/) || [])[0] || null;
+    if (h === 'youtube.com' || h === 'youtube-nocookie.com') {
+      const v = u.searchParams.get('v'); if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return v;
+      const m = u.pathname.match(/^\/(?:embed|shorts|live|v)\/([A-Za-z0-9_-]{11})/); return m ? m[1] : null;
+    }
+  } catch (_) {}
+  return null;
+}
+$('#paste').onsubmit = e => {
+  e.preventDefault(); const id = ytId($('#pasteIn').value);
+  if (!id) { toast('That does not look like a YouTube link.'); return; }
+  if (!DATA.videos[id] && !custom.some(c => c.id === id)) { custom.unshift({ id, title: '', len: '', added: Date.now() }); saveCustom(); }
+  $('#pasteIn').value = ''; location.hash = 'v-' + id;
+};
+function learnTitle() {   // the player knows the title and length of a pasted video
+  const c = doc && custom.find(x => x.id === doc.id); if (!c || !yt || !yt.getVideoData) return;
+  const d = yt.getVideoData(), len = dur();
+  if (d && d.title && (c.title !== d.title || (!c.len && len))) { c.title = d.title; c.len = len ? fmt(len) : ''; saveCustom(); $('#vtitle').textContent = c.title; }
+}
+function noteCount(id) { try { const d = JSON.parse(localStorage.getItem('vn:' + id) || 'null'); return d ? (d.notes || []).length + (d.sheet && d.sheet.length && !d.editing ? 1 : 0) : 0; } catch (_) { return 0; } }
+function renderLib() {
+  paintStats(); paintExam(); paintPomo();
+  const chapters = (custom.length ? [['My videos', [['', 'Pasted links', custom.map(c => c.id)]]]] : []).concat(DATA.chapters);
+  $('#navLinks').innerHTML = chapters.map((c, i) => `<a href="#" data-i="${i}">${c[0].replace(/[<&]/g, '')}</a>`).join('');
+  $('#navLinks').querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault(); $('#c' + a.dataset.i).scrollIntoView({ behavior: 'smooth' }); });
+  const box = $('#groups'); box.textContent = '';
+  chapters.forEach(([title, secs], i) => {
+    const h = document.createElement('h2'); h.id = 'c' + i; h.textContent = title; box.append(h);
+    for (const [sec, name, ids] of secs) {
+      const s = document.createElement('div'); s.className = 'sec'; s.textContent = (sec ? sec + '  ' : '') + name; box.append(s);
+      for (const id of ids) {
+        const [t, len] = info(id);
+        const b = document.createElement('button'); b.className = 'vrow';
+        b.innerHTML = '<span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>';
+        const tt = document.createElement('span'); tt.className = 't'; tt.textContent = t;
+        const m = document.createElement('span'); m.className = 'm';
+        const n = noteCount(id);
+        if (n) { const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = n + ' note' + (n > 1 ? 's' : ''); m.append(tg); }
+        const pr = prog[id];
+        if (pr && pr.dur && pr.max > 5) { const bar = document.createElement('span'); bar.className = 'prog'; bar.title = Math.round(pr.max / pr.dur * 100) + '% watched'; const fill = document.createElement('i'); fill.style.width = Math.min(100, pr.max / pr.dur * 100) + '%'; bar.append(fill); m.append(bar); }
+        m.append(document.createTextNode(len));
+        b.append(tt, m); b.onclick = () => { location.hash = 'v-' + id; };
+        if (title === 'My videos') {
+          const x = document.createElement('span'); x.className = 'x'; x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Remove from My videos');
+          x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+          x.onclick = ev => { ev.stopPropagation(); custom = custom.filter(c => c.id !== id); saveCustom(); renderLib(); };
+          b.append(x);
+        }
+        box.append(b);
+      }
+    }
+  });
+}
+function route() { const m = location.hash.match(/^#v-([A-Za-z0-9_-]{11})$/); if (m) openVideo(m[1]); else closeVideo(); }
+addEventListener('hashchange', route);
+renderLib(); route();
+
+}
+</script>
+</body>
+</html>
