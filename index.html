@@ -308,6 +308,7 @@ background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-fil
     <button class="chip p-only" id="clearPdfBtn">Clear my writing on this file</button>
     <button class="chip" id="fingerBtn" aria-pressed="false">Finger draws</button>
     <button class="chip" id="scribOpt" aria-pressed="true">Scribble over ink to erase it</button>
+    <button class="chip" id="aheadOpt" aria-pressed="false">Lower pen delay (draws a little ahead of the tip)</button>
     <p class="tip">Smoother Pencil on an iPad Pro: in Settings, Apps, Safari, Advanced, Feature Flags, turn off "Prefer Page Rendering Updates near 60fps" (if your iPad shows it), and keep Low Power Mode off.</p>
   </div>
   <div class="pop" id="pomoPop" hidden></div>
@@ -343,14 +344,14 @@ const PW = 1000, GAP = 28;     // PDF page width in page units, gap between page
 const uid = () => Math.random().toString(36).slice(2, 10);
 let W = 0, H = 0, DPR = 1;
 const view = { x: 0, y: 0, s: 1 };
-const S = { tool: 'pen', pen: { c: '#f76707', w: PEN_W[2] }, hl: { c: HL_COLORS[0], w: HL_W[2] }, fav: { pen: FAV0.pen.slice(), hl: FAV0.hl.slice() }, finger: false, penSeen: false, pause: true, auto: false, framed: false, layoutChosen: false, scribble: true };
+const S = { tool: 'pen', pen: { c: '#f76707', w: PEN_W[2] }, hl: { c: HL_COLORS[0], w: HL_W[2] }, fav: { pen: FAV0.pen.slice(), hl: FAV0.hl.slice() }, finger: false, penSeen: false, pause: true, auto: false, framed: false, layoutChosen: false, scribble: true, ahead: false };
 let MODE = null;               // 'video' | 'pdf' | null (library)
 let doc = null, aiT = 0;
 const P = () => doc;
-function applySettings(o) { if (!o || typeof o !== 'object') return; for (const k of ['pen', 'hl', 'fav', 'finger', 'pause', 'auto', 'framed', 'layoutChosen', 'scribble']) if (o[k] !== undefined) S[k] = typeof o[k] === 'object' ? { ...S[k], ...o[k] } : o[k]; }
+function applySettings(o) { if (!o || typeof o !== 'object') return; for (const k of ['pen', 'hl', 'fav', 'finger', 'pause', 'auto', 'framed', 'layoutChosen', 'scribble', 'ahead']) if (o[k] !== undefined) S[k] = typeof o[k] === 'object' ? { ...S[k], ...o[k] } : o[k]; }
 try { applySettings(JSON.parse(localStorage.getItem('vn:settings') || 'null')); } catch (_) {}
 for (const k of ['pen', 'hl']) { const f = S.fav[k]; S.fav[k] = FAV0[k].map((c, i) => Array.isArray(f) && /^#[0-9a-f]{6}$/i.test(f[i] || '') ? f[i] : c); }
-function saveSettings() { try { localStorage.setItem('vn:settings', JSON.stringify({ pen: S.pen, hl: S.hl, fav: S.fav, finger: S.finger, pause: S.pause, auto: S.auto, framed: S.framed, layoutChosen: S.layoutChosen, scribble: S.scribble })); } catch (_) {} }
+function saveSettings() { try { localStorage.setItem('vn:settings', JSON.stringify({ pen: S.pen, hl: S.hl, fav: S.fav, finger: S.finger, pause: S.pause, auto: S.auto, framed: S.framed, layoutChosen: S.layoutChosen, scribble: S.scribble, ahead: S.ahead })); } catch (_) {} }
 function fireWake() {} function scheduleCheck() {} function armStuck() {} function buildCards() {} function saveImage() {}
 const fmt = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
 
@@ -580,7 +581,7 @@ live.addEventListener('pointermove', e => {
     for (const ev of list) addPt(ev);
     pred = [];
     if (e.getPredictedEvents) { const last = cur.pts[cur.pts.length - 1]; for (const ev of e.getPredictedEvents().slice(0, 2)) { const [x, y] = toW(ev.clientX, ev.clientY); pred.push([x, y, last ? last[2] : 0.5]); } }
-    extrapolate(e); liveSoon();
+    if (S.ahead) { extrapolate(e); liveSoon(); } else drawLive();   // off (default): exactly the original pen
   } else if (eras) { for (const ev of list) { const [x, y] = toW(ev.clientX, ev.clientY); eraseAt(x, y); eraserAt = [x, y]; } drawLive(); }
   else if (lasso) { for (const ev of list) lasso.push(toW(ev.clientX, ev.clientY)); drawLive(); }
   else if (moving) { const [x, y] = toW(e.clientX, e.clientY); sel.dx = x - moving.x; sel.dy = y - moving.y; need(); }
@@ -859,7 +860,7 @@ live.addEventListener('pointermove', e => {
 live.addEventListener('pointerdown', () => { hov.hidden = true; });
 live.addEventListener('pointerleave', () => { hov.hidden = true; });
 
-/* ---------- lower pen delay ----------
+/* ---------- lower pen delay (optional, off by default: then the pen is exactly the original) ----------
    Draw once per screen frame (not once per Pencil sample: the Pencil reports up to 240 times a second), and
    draw slightly ahead of the tip. Safari's own prediction is used when it gives one; otherwise the next ~10 ms
    are extrapolated from the last 40 ms of movement, capped at 10 px. The drawn-ahead bit is replaced next frame. */
@@ -949,7 +950,7 @@ function openPop(pop, anchor) {
 function hidePops() { $('#swPop').hidden = true; $('#paperPop').hidden = true; $('#pomoPop').hidden = true; favEdit = null; }
 $('#sw').onclick = () => { if (S.tool === 'eraser' || S.tool === 'lasso') setTool('pen'); buildSw(); openPop($('#swPop'), $('#sw')); };
 $('#setBtn').onclick = () => { optUI(); openPop($('#paperPop'), $('#setBtn')); };
-function optUI() { $('#layoutSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.l === 'framed') === S.framed)); layoutIcon(); $('#pauseOpt').setAttribute('aria-pressed', S.pause); $('#autoOpt').setAttribute('aria-pressed', S.auto); $('#fingerBtn').setAttribute('aria-pressed', S.finger); $('#scribOpt').setAttribute('aria-pressed', S.scribble); $('#ytOpt').setAttribute('aria-pressed', stage.classList.contains('ytmode')); }
+function optUI() { $('#layoutSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.l === 'framed') === S.framed)); layoutIcon(); $('#pauseOpt').setAttribute('aria-pressed', S.pause); $('#autoOpt').setAttribute('aria-pressed', S.auto); $('#fingerBtn').setAttribute('aria-pressed', S.finger); $('#scribOpt').setAttribute('aria-pressed', S.scribble); $('#aheadOpt').setAttribute('aria-pressed', S.ahead); $('#ytOpt').setAttribute('aria-pressed', stage.classList.contains('ytmode')); }
 $('#pauseOpt').onclick = () => { S.pause = !S.pause; saveSettings(); optUI(); };
 /* two layouts, both first class: Full screen (bars float) and Framed (bars outside the video) */
 function layoutIcon() {
@@ -968,6 +969,7 @@ $('#layoutPick').querySelectorAll('.picks button').forEach(b => b.onclick = () =
 $('#autoOpt').onclick = () => { S.auto = !S.auto; saveSettings(); optUI(); };
 $('#fingerBtn').onclick = () => { S.finger = !S.finger; saveSettings(); optUI(); };
 $('#scribOpt').onclick = () => { S.scribble = !S.scribble; saveSettings(); optUI(); };
+$('#aheadOpt').onclick = () => { S.ahead = !S.ahead; pred = []; vb = []; saveSettings(); optUI(); };
 $('#ytOpt').onclick = () => { const on = !stage.classList.contains('ytmode'); stage.classList.toggle('ytmode', on); optUI(); hint(on ? 'Taps go to YouTube. Turn this off to write again.' : 'Writing on the video.'); };
 $('#undo').onclick = undo; $('#redo').onclick = redo;
 addEventListener('keydown', e => {
