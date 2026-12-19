@@ -144,6 +144,9 @@ footer{max-width:840px;margin:40px auto 0;color:var(--muted);font-size:13px}
 .tip{font-size:12px;color:var(--muted);line-height:1.45;margin:2px 2px 0;max-width:300px}
 #lvid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
 #stage.localvid #ytOpt{display:none}
+#flash{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(20,22,26,.55);display:grid;place-items:center;z-index:6;pointer-events:none}
+#flash svg{width:36px;height:36px;fill:#fff}
+#flash.go{animation:flash .6s ease forwards}@keyframes flash{0%{opacity:0;transform:scale(.85)}20%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
 #hov{position:absolute;z-index:4;border-radius:50%;pointer-events:none}
 #stage:not(.needtap):not(.ytmode) #vframe{pointer-events:none}
 #tapHint{position:absolute;left:50%;top:50%;transform:translate(-50%,64px);z-index:4;pointer-events:none;background:rgba(255,255,255,.95);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;box-shadow:var(--shadow);white-space:nowrap}
@@ -253,6 +256,7 @@ background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-fil
   <canvas id="base"></canvas><canvas id="ink"></canvas><canvas id="live"></canvas>
   <div id="noteChip" class="guard" hidden><span id="noteChipT"></span><button id="noteEdit">Edit</button></div>
   <div id="hint" hidden></div>
+  <div id="flash" hidden></div>
   <div id="tapHint" hidden>Tap the video to start it</div>
   <div id="bar" class="float guard" role="toolbar" aria-label="Tools">
     <button class="b" id="backBtn" aria-label="Back to the library"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -307,7 +311,7 @@ background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-fil
     <button class="chip p-only" id="notesPgBtn">Add a blank notes page</button>
     <button class="chip p-only" id="clearPdfBtn">Clear my writing on this file</button>
     <button class="chip" id="fingerBtn" aria-pressed="false">Finger draws</button>
-    <button class="chip" id="scribOpt" aria-pressed="true">Scribble over ink to erase it</button>
+    <button class="chip" id="scribOpt" aria-pressed="true">Scribble, then hold the Pencil still, to erase</button>
     <button class="chip" id="aheadOpt" aria-pressed="false">Lower pen delay (draws a little ahead of the tip)</button>
     <p class="tip">Smoother Pencil on an iPad Pro: in Settings, Apps, Safari, Advanced, Feature Flags, turn off "Prefer Page Rendering Updates near 60fps" (if your iPad shows it), and keep Low Power Mode off.</p>
   </div>
@@ -749,17 +753,31 @@ $('#fsBtn').onclick = () => {
   else toast('Add InkReel to your Home Screen (Share, Add to Home Screen) for a full-screen app.');
 };
 
-/* ---------- scribble to erase ----------
-   A scribble is a stroke that doubles back on itself again and again, drawn on top of your own ink.
-   Like GoodNotes and OneNote: a zigzag or loopy scribble removes the ink it covers.
-   It counts as a scribble when (1) shape: 3+ back-and-forth turns (each at least a quarter of its size) or
-   3+ full loops, with a path at least 2.5x as long as the scribble is wide; and (2) speed: drawn fast
-   (on average 250+ px a second), the way people scribble and not the way they write.
-   It then erases every stroke it crosses or touches, small ones included, and marks lying inside the
-   scribbled area (a dot between two passes). A scribble over empty space stays as ink. Undo restores. */
-let scrT0 = 0, scrT1 = 0;
-live.addEventListener('pointerdown', e => { scrT0 = scrT1 = e.timeStamp; });
-live.addEventListener('pointermove', e => { if (e.pointerId === inkId) scrT1 = e.timeStamp; });
+/* ---------- scribble to erase (scribble, then hold) ----------
+   Like Apple Notes: scratch out, then keep the Pencil on the screen. After the Pencil rests still for
+   0.45 s at the end of a zigzag or loopy scribble, the ink it covers turns red; lifting erases it.
+   Lifting without that pause always keeps the stroke as ink, so an X, a tick or fast writing never erases.
+   Moving again cancels the red preview. Scribble shape: 3+ back-and-forth turns (each at least a quarter
+   of its size) or 3+ loops, with a path at least 2.5x as long as it is wide. It erases every stroke it
+   touches and small marks lying inside it (a dot between two passes). Undo brings them back. */
+const HOLD_MS = 450;
+let scrArmed = null, scrT = 0, scrAt = null;
+function scrDisarm() { clearTimeout(scrT); if (scrArmed) { scrArmed = null; drawLive(); } }
+live.addEventListener('pointerdown', e => { scrArmed = null; clearTimeout(scrT); scrAt = [e.clientX, e.clientY]; });
+live.addEventListener('pointermove', e => {
+  if (e.pointerId !== inkId || !cur || cur.t !== 'pen' || !S.scribble) return;
+  if (scrAt && Math.hypot(e.clientX - scrAt[0], e.clientY - scrAt[1]) < 4) return;   // still (pressure changes only)
+  scrAt = [e.clientX, e.clientY]; scrDisarm();
+  scrT = setTimeout(scrArm, HOLD_MS);
+});
+function scrArm() {
+  if (inkId === null || !cur || cur.t !== 'pen') return;
+  const v = scribbleVictims(cur); if (!v || !v.length) return;
+  scrArmed = v;
+  setT(lx); lx.fillStyle = 'rgba(226,58,58,.78)';                  // preview: what lifting will erase
+  for (const o of v) lx.fill(outline(o, o.pts));
+  hint('Lift to erase ' + (v.length === 1 ? 'it' : 'these ' + v.length) + '. Move to cancel.');
+}
 function scribbleShape(pts, k) {     // k = screen pixels per world unit
   if (pts.length < 10) return false;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -806,10 +824,18 @@ function touchesStroke(q, q2, pts, reach) {     // the scribble segment q-q2 cro
   }
   return false;
 }
-function scribbleErase(st) {
-  if (!S.scribble || st.t !== 'pen' || !P()) return false;
-  const sh = scribbleShape(st.pts, view.s); if (!sh) return false;
-  if (sh.len / Math.max(1, scrT1 - scrT0) < 0.25) return false;    // slow, careful strokes are writing
+function scribbleErase(st) {        // called when the stroke ends: erases only after the hold armed it
+  clearTimeout(scrT);
+  const v = scrArmed; scrArmed = null;
+  if (!v || !S.scribble || !P()) return false;
+  const victims = v.filter(o => P().strokes.includes(o)); if (!victims.length) return false;
+  apply({ k: 'erase', s: victims }, false); act({ k: 'erase', s: victims });
+  toast(victims.length === 1 ? 'Scribbled out · Undo brings it back' : 'Scribbled out ' + victims.length + ' strokes · Undo brings them back');
+  return true;
+}
+function scribbleVictims(st) {
+  if (!S.scribble || st.t !== 'pen' || !P()) return null;
+  const sh = scribbleShape(st.pts, view.s); if (!sh) return null;
   const bb = sh.bb, k = view.s, path = resample(st.pts, 2 / k), sr = st.w / 2;
   const victims = P().strokes.filter(o => {
     const b = o.bb, m = o.w + sr; if (b[2] < bb[0] - m || b[0] > bb[2] + m || b[3] < bb[1] - m || b[1] > bb[3] + m) return false;
@@ -824,10 +850,35 @@ function scribbleErase(st) {
     for (const p of o.pts) { for (let i = 0; i + 1 < path.length; i++) if (segDist(p[0], p[1], path[i][0], path[i][1], path[i + 1][0], path[i + 1][1]) <= near) { inside++; break; } }
     return inside / o.pts.length >= 0.7;
   });
-  if (!victims.length) return false;
-  apply({ k: 'erase', s: victims }, false); act({ k: 'erase', s: victims });
-  toast(victims.length === 1 ? 'Scribbled out · Undo brings it back' : 'Scribbled out ' + victims.length + ' strokes · Undo brings them back');
-  return true;
+  return victims;
+}
+
+/* ---------- two-finger tap on the video: play / pause ----------
+   Made to be intentional (the Procreate-style tap, with stricter timing): two fingertips land within
+   0.15 s of each other, both lift within 0.3 s, neither moves more than 12 px, no third finger, and the
+   Pencil has not touched or hovered for 1 s. A resting palm stays down too long and is ignored. */
+const t2 = new Map(); let t2max = 0, t2bad = false;
+live.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') return;
+  if (!t2.size) { t2max = 0; t2bad = false; }
+  const first = [...t2.values()][0];
+  if (first && e.timeStamp - first.t0 > 150) t2bad = true;
+  t2.set(e.pointerId, { t0: e.timeStamp, x: e.clientX, y: e.clientY, moved: 0 }); t2max = Math.max(t2max, t2.size);
+}, true);
+live.addEventListener('pointermove', e => { const t = t2.get(e.pointerId); if (t) t.moved = Math.max(t.moved, Math.hypot(e.clientX - t.x, e.clientY - t.y)); }, true);
+for (const ev of ['pointerup', 'pointercancel']) live.addEventListener(ev, e => {
+  const t = t2.get(e.pointerId); if (!t) return;
+  if (ev === 'pointercancel' || e.timeStamp - t.t0 > 300 || t.moved > 12) t2bad = true;
+  t.up = true;
+  if ([...t2.values()].every(x => x.up)) {
+    const ok = t2max === 2 && !t2bad && Date.now() - lastPen > 1000 && MODE === 'video';
+    t2.clear();
+    if (ok) { togglePlay(); flashPlay(); }
+  }
+}, true);
+function flashPlay() {
+  const f = $('#flash'); if (!f) return;
+  setTimeout(() => { f.innerHTML = playing ? '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'; f.hidden = false; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); setTimeout(() => { f.hidden = true; }, 650); }, 120);
 }
 
 /* ---------- three-finger swipe: left undoes, right redoes (like iPadOS) ---------- */
