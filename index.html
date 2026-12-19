@@ -144,9 +144,9 @@ footer{max-width:840px;margin:40px auto 0;color:var(--muted);font-size:13px}
 .tip{font-size:12px;color:var(--muted);line-height:1.45;margin:2px 2px 0;max-width:300px}
 #lvid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
 #stage.localvid #ytOpt{display:none}
-#flash{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(20,22,26,.55);display:grid;place-items:center;z-index:6;pointer-events:none}
-#flash svg{width:36px;height:36px;fill:#fff}
-#flash.go{animation:flash .6s ease forwards}@keyframes flash{0%{opacity:0;transform:scale(.85)}20%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
+#flash{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(15,17,20,.34);display:grid;place-items:center;z-index:6;pointer-events:none;opacity:0}
+#flash svg{width:22px;height:22px;fill:rgba(255,255,255,.92)}
+#flash.go{animation:flash .5s ease-out forwards}@keyframes flash{0%{opacity:0;transform:scale(.9)}18%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
 #hov{position:absolute;z-index:4;border-radius:50%;pointer-events:none}
 #stage:not(.needtap):not(.ytmode) #vframe{pointer-events:none}
 #tapHint{position:absolute;left:50%;top:50%;transform:translate(-50%,64px);z-index:4;pointer-events:none;background:rgba(255,255,255,.95);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;box-shadow:var(--shadow);white-space:nowrap}
@@ -873,12 +873,15 @@ for (const ev of ['pointerup', 'pointercancel']) live.addEventListener(ev, e => 
   if ([...t2.values()].every(x => x.up)) {
     const ok = t2max === 2 && !t2bad && Date.now() - lastPen > 1000 && MODE === 'video';
     t2.clear();
-    if (ok) { togglePlay(); flashPlay(); }
+    if (ok) { const willPlay = !playing; quietUntil = Date.now() + 2500; bare(true); togglePlay(); flashPlay(willPlay); }
   }
 }, true);
-function flashPlay() {
+function flashPlay(willPlay) {      // a small icon that fades in and out over half a second; nothing else appears
   const f = $('#flash'); if (!f) return;
-  setTimeout(() => { f.innerHTML = playing ? '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'; f.hidden = false; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); setTimeout(() => { f.hidden = true; }, 650); }, 120);
+  f.innerHTML = willPlay ? '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+  const v = $('#vbox').getBoundingClientRect(); f.style.left = (v.left + v.width / 2) + 'px'; f.style.top = (v.top + v.height / 2) + 'px';
+  f.hidden = false; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+  clearTimeout(flashPlay.t); flashPlay.t = setTimeout(() => { f.hidden = true; }, 520);
 }
 
 /* ---------- three-finger swipe: left undoes, right redoes (like iPadOS) ---------- */
@@ -1076,7 +1079,8 @@ async function cue(id) {
     playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 0, fs: 0, iv_load_policy: 3, disablekb: 1, cc_load_policy: 0 },
     events: { onStateChange: e => { if (yt !== ytP) return; const on = e.data === 1; if (on && !started) { started = true; needTap(false); } stateChanged(on); }, onReady: () => { ytP.setPlaybackRate(SPEEDS[speedI]); paintMarks(); } } });
 }
-function stateChanged(on) { playing = on; playIcon(); if (on) onPlay(); else if (Date.now() - lastPen > 1500 && inkId === null) showBars(true); }
+let quietUntil = 0;   // set by the two-finger tap: play/pause without bringing the bars back
+function stateChanged(on) { playing = on; playIcon(); if (on) onPlay(); else if (Date.now() > quietUntil && Date.now() - lastPen > 1500 && inkId === null) showBars(true); }
 function useYouTube() { lvid.pause(); lvid.hidden = true; $('#vframe').hidden = false; stage.classList.remove('localvid'); yt = ytP; playing = false; playIcon(); }
 /* your own video files: a plain <video>, so no ads; same notes, slider and timestamps as YouTube */
 const lvid = $('#lvid'); let lurl = null;
@@ -1119,7 +1123,7 @@ $('#playBtn').onclick = togglePlay;
 $('#backTen').onclick = () => seekTo(now() - 10);
 $('#fwdTen').onclick = () => seekTo(now() + 10);
 $('#speedBtn').onclick = () => { speedI = (speedI + 1) % SPEEDS.length; $('#speedBtn').textContent = SPEEDS[speedI] + '×'; if (yt && yt.setPlaybackRate) yt.setPlaybackRate(SPEEDS[speedI]); };
-function onPlay() { if (doc && doc.strokes.length && (doc.editing || S.auto)) keepNote(true); showBars(); }
+function onPlay() { if (doc && doc.strokes.length && (doc.editing || S.auto)) keepNote(true); if (Date.now() > quietUntil) showBars(); }
 
 /* scrubber: a custom one, so a resting palm cannot drag it */
 let scrubbing = null;
